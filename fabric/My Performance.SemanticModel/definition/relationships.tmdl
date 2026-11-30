@@ -1,0 +1,18 @@
+relationship 'Agent Daily KPI_Agent ID_Agent_Agent ID'
+	fromColumn: 'Agent Daily KPI'.'Agent ID'
+	toColumn: Agent.'Agent ID'
+
+relationship 'Agent Daily KPI_Date_Date_Date'
+	fromColumn: 'Agent Daily KPI'.Date
+	toColumn: Date.Date
+
+relationship 2cf53e34-605a-48f9-9b31-25bb1ffc3a40
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date.Date
+	toColumn: LocalDateTable_03708cd4-ce05-4e11-92d1-f39651deb030.Date
+
+relationship 1bcfb0fb-c0fa-42b3-9494-05f719a4b3b7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date.'Month Start'
+	toColumn: LocalDateTable_c29b5721-ef4f-4721-80bb-0fa37e803daf.Date
+

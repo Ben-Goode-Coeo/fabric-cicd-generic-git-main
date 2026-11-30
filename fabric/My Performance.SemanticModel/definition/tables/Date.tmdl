@@ -1,0 +1,78 @@
+/// Daily calendar from the start of last month to today. Is MTD is calculated at refresh time.
+table Date
+	lineageTag: 650704c0-3a19-4232-8aa7-9cbec706daba
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 226f63fc-4916-47d3-8211-128895dd0916
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 2cf53e34-605a-48f9-9b31-25bb1ffc3a40
+			defaultHierarchy: LocalDateTable_03708cd4-ce05-4e11-92d1-f39651deb030.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: f7b2cb51-eefc-4f66-814b-d33b6ef73796
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Start'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: d2cc6084-0724-4ba6-bdcc-3b41a55aa599
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		variation Variation
+			isDefault
+			relationship: 1bcfb0fb-c0fa-42b3-9494-05f719a4b3b7
+			defaultHierarchy: LocalDateTable_c29b5721-ef4f-4721-80bb-0fa37e803daf.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is MTD'
+		dataType: boolean
+		lineageTag: e6e34fa9-f633-4bf5-8944-cbd0e709a6d0
+		summarizeBy: none
+		sourceColumn: Is MTD
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Weekday'
+		dataType: boolean
+		lineageTag: 523c3f73-5204-4b04-ab66-ba6d39d59dda
+		summarizeBy: none
+		sourceColumn: Is Weekday
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Today = Date.From(DateTime.LocalNow()),
+				    StartDate = Date.StartOfMonth(Date.AddMonths(Today, -1)),
+				    Dates = List.Dates(StartDate, Duration.Days(Today - StartDate) + 1, #duration(1, 0, 0, 0)),
+				    #"To Table" = Table.FromList(Dates, Splitter.SplitByNothing(), type table [Date = date]),
+				    #"Added Month" = Table.AddColumn(#"To Table", "Month", each Date.ToText([Date], "MMM yyyy"), type text),
+				    #"Added Month Start" = Table.AddColumn(#"Added Month", "Month Start", each Date.StartOfMonth([Date]), type date),
+				    #"Added Is MTD" = Table.AddColumn(#"Added Month Start", "Is MTD", each [Date] >= Date.StartOfMonth(Today) and [Date] <= Today, type logical),
+				    #"Added Is Weekday" = Table.AddColumn(#"Added Is MTD", "Is Weekday", each Date.DayOfWeek([Date], Day.Monday) < 5, type logical)
+				in
+				    #"Added Is Weekday"
+

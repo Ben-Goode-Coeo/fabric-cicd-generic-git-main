@@ -1,0 +1,22 @@
+model 'My Performance'
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+annotation PBI_QueryOrder = ["Agent","Date","Agent Daily KPI","KPI Measures"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+ref table Agent
+ref table Date
+ref table 'Agent Daily KPI'
+ref table 'KPI Measures'
+ref table DateTableTemplate_694a9db2-31a9-4c7f-b7d9-2701dcea8479
+ref table LocalDateTable_03708cd4-ce05-4e11-92d1-f39651deb030
+ref table LocalDateTable_c29b5721-ef4f-4721-80bb-0fa37e803daf
+

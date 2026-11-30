@@ -1,0 +1,573 @@
+/// Home for all report measures. One display folder per KPI card plus a Formatting folder for shared colours.
+table 'KPI Measures'
+	lineageTag: e2439bda-3dd3-42a0-aed2-05c9fde13e1d
+
+	measure 'Colour Priority' = "#FF3B6B"
+		displayFolder: _Formatting\Status colours
+		lineageTag: 10188855-87ea-4dc9-9734-a931deea0b7c
+
+	measure 'Colour Watch' = "#FFC23D"
+		displayFolder: _Formatting\Status colours
+		lineageTag: 14c6fb7c-4123-4520-a8a9-750e3bad47a7
+
+	measure 'Colour Stable' = "#2EC5E8"
+		displayFolder: _Formatting\Status colours
+		lineageTag: 874f1c0c-d174-4798-8368-79283f6890b0
+
+	measure 'Colour Strong' = "#2EE58F"
+		displayFolder: _Formatting\Status colours
+		lineageTag: b905595a-1f61-4b64-96ef-32261e020768
+
+	measure 'Colour No Data' = "#8A8AA3"
+		displayFolder: _Formatting\Status colours
+		lineageTag: 9e587c8b-b744-4f5c-a605-8c2fceb0dabb
+
+	measure 'Colour Card' = "#15152B"
+		displayFolder: _Formatting\Card colours
+		lineageTag: f6b2a6b9-48d1-477b-9a81-05171d5678eb
+
+	measure 'Colour Card Border' = "#34345A"
+		displayFolder: _Formatting\Card colours
+		lineageTag: f64525ae-76d1-46a1-9a17-ac072894a80b
+
+	measure 'Colour Card Highlight Fill' = "#24172C"
+		displayFolder: _Formatting\Card colours
+		lineageTag: 192fde98-b8dd-455f-bd3d-779ca084e229
+
+	/// How far from target (as a share of target) counts as STRONG (better) or PRIORITY (worse).
+	measure 'Status Tolerance' = 0.05
+		formatString: 0%
+		displayFolder: _Formatting
+		lineageTag: 2da48a03-30df-42dd-ad99-55675bb070f3
+
+	/// Name of the KPI card to outline in its status colour. Replace with your own logic, e.g. a slicer selection.
+	measure 'Highlighted KPI' = "FCR"
+		displayFolder: _Formatting
+		lineageTag: 8dda1080-e90d-477a-a2ac-2df8c2ba4be5
+
+	measure Greeting =
+			VAR _Hour = HOUR ( NOW () )
+			VAR _PartOfDay = SWITCH ( TRUE (), _Hour < 12, "morning", _Hour < 18, "afternoon", "evening" )
+			RETURN
+			    "Good " & _PartOfDay & ". Here is what matters for your role today."
+		displayFolder: _Page text
+		lineageTag: 484b10e6-f6c2-4c48-b3d3-073f35da9cee
+
+	/// First contact resolution, month to date.
+	measure FCR =
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Agent Daily KPI'[FCR Calls] ), SUM ( 'Agent Daily KPI'[Eligible Calls] ) ),
+			    'Date'[Is MTD] = TRUE ()
+			)
+		formatString: 0.0%
+		displayFolder: 01 FCR
+		lineageTag: 8a92c3d2-90f8-44b3-981e-57a5615d211e
+
+	measure 'FCR Volume Text' =
+			VAR _Volume = CALCULATE ( SUM ( 'Agent Daily KPI'[Eligible Calls] ), 'Date'[Is MTD] = TRUE () )
+			RETURN
+			    FORMAT ( _Volume, "#,0" ) & " Eligible Calls"
+		displayFolder: 01 FCR
+		lineageTag: b0c31113-4ece-4b95-bc88-22680524964b
+
+	measure 'FCR Target' = 0.68
+		formatString: 0.0%
+		displayFolder: 01 FCR
+		lineageTag: a398d64e-568d-4f44-a703-4bb81cce3add
+
+	/// Higher is better.
+	measure 'FCR Status' =
+			VAR _Value = [FCR]
+			VAR _Target = [FCR Target]
+			VAR _Gap = DIVIDE ( _Value - _Target, _Target )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Value ), BLANK (),
+			        _Gap >= [Status Tolerance], "STRONG",
+			        _Gap >= 0, "STABLE",
+			        _Gap >= - [Status Tolerance], "WATCH",
+			        "PRIORITY"
+			    )
+		displayFolder: 01 FCR
+		lineageTag: 1944d677-bd43-43e6-a527-745a3a495022
+
+	measure 'FCR Status Colour' =
+			SWITCH (
+			    [FCR Status],
+			    "STRONG", [Colour Strong],
+			    "STABLE", [Colour Stable],
+			    "WATCH", [Colour Watch],
+			    "PRIORITY", [Colour Priority],
+			    [Colour No Data]
+			)
+		displayFolder: 01 FCR
+		lineageTag: 5e00f450-25ee-4965-bf91-2f7e37b593ca
+
+	measure 'FCR Card Border Colour' = IF ( [Highlighted KPI] = "FCR", [FCR Status Colour], [Colour Card Border] )
+		displayFolder: 01 FCR
+		lineageTag: 824bbdf0-6bbb-4bad-b7eb-922cd4432768
+
+	measure 'FCR Card Fill Colour' = IF ( [Highlighted KPI] = "FCR", [Colour Card Highlight Fill], [Colour Card] )
+		displayFolder: 01 FCR
+		lineageTag: f9f5ce82-fdb6-4654-a902-491f6a013b28
+
+	/// Inbound average handle time in seconds, month to date.
+	measure 'IB AHT' =
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Agent Daily KPI'[IB Handle Seconds] ), SUM ( 'Agent Daily KPI'[Calls Handled] ) ),
+			    'Date'[Is MTD] = TRUE ()
+			)
+		formatString: #,0
+		displayFolder: 02 IB AHT
+		lineageTag: 17c351db-4913-4d43-b31b-602d05f2ef39
+
+	measure 'IB AHT Volume Text' =
+			VAR _Volume = CALCULATE ( SUM ( 'Agent Daily KPI'[Calls Handled] ), 'Date'[Is MTD] = TRUE () )
+			RETURN
+			    FORMAT ( _Volume, "#,0" ) & " Calls Handled"
+		displayFolder: 02 IB AHT
+		lineageTag: 40ad9f0f-a0cd-46a0-ad59-8a71ceb9f9cd
+
+	measure 'IB AHT Target' = 1200
+		formatString: #,0
+		displayFolder: 02 IB AHT
+		lineageTag: c97eee4e-9cf3-4895-bff5-9f5062b092c4
+
+	/// Lower is better.
+	measure 'IB AHT Status' =
+			VAR _Value = [IB AHT]
+			VAR _Target = [IB AHT Target]
+			VAR _Gap = DIVIDE ( _Target - _Value, _Target )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Value ), BLANK (),
+			        _Gap >= [Status Tolerance], "STRONG",
+			        _Gap >= 0, "STABLE",
+			        _Gap >= - [Status Tolerance], "WATCH",
+			        "PRIORITY"
+			    )
+		displayFolder: 02 IB AHT
+		lineageTag: 78fca4d8-1f76-4e3f-9014-2cf6afa8d60e
+
+	measure 'IB AHT Status Colour' =
+			SWITCH (
+			    [IB AHT Status],
+			    "STRONG", [Colour Strong],
+			    "STABLE", [Colour Stable],
+			    "WATCH", [Colour Watch],
+			    "PRIORITY", [Colour Priority],
+			    [Colour No Data]
+			)
+		displayFolder: 02 IB AHT
+		lineageTag: 01ff7d0a-f695-4a9b-9a57-2430876ab5a8
+
+	measure 'IB AHT Card Border Colour' = IF ( [Highlighted KPI] = "IB AHT", [IB AHT Status Colour], [Colour Card Border] )
+		displayFolder: 02 IB AHT
+		lineageTag: 35036e03-1264-4a45-ba09-e6d1eb22fd83
+
+	measure 'IB AHT Card Fill Colour' = IF ( [Highlighted KPI] = "IB AHT", [Colour Card Highlight Fill], [Colour Card] )
+		displayFolder: 02 IB AHT
+		lineageTag: 09d9c68a-79ed-438c-b24b-8934d6e0154e
+
+	/// Manual outbound contacts as a share of eligible outbound contacts, month to date.
+	measure 'Manual Outbound' =
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Agent Daily KPI'[Manual OB Contacts] ), SUM ( 'Agent Daily KPI'[OB Eligible Contacts] ) ),
+			    'Date'[Is MTD] = TRUE ()
+			)
+		formatString: 0.0%
+		displayFolder: 03 Manual Outbound
+		lineageTag: dd667314-4a05-4342-9540-b6adcbd26728
+
+	measure 'Manual Outbound Volume Text' =
+			VAR _Volume = CALCULATE ( SUM ( 'Agent Daily KPI'[Manual OB Contacts] ), 'Date'[Is MTD] = TRUE () )
+			RETURN
+			    FORMAT ( _Volume, "#,0" ) & " Manual Outbound Contacts"
+		displayFolder: 03 Manual Outbound
+		lineageTag: 9d75f1eb-079f-4949-aefe-cc4cfa346816
+
+	measure 'Manual Outbound Target' = 0.32
+		formatString: 0.0%
+		displayFolder: 03 Manual Outbound
+		lineageTag: 1ae49513-a0ea-435e-a2d2-ffabcd547e6b
+
+	/// Higher is better.
+	measure 'Manual Outbound Status' =
+			VAR _Value = [Manual Outbound]
+			VAR _Target = [Manual Outbound Target]
+			VAR _Gap = DIVIDE ( _Value - _Target, _Target )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Value ), BLANK (),
+			        _Gap >= [Status Tolerance], "STRONG",
+			        _Gap >= 0, "STABLE",
+			        _Gap >= - [Status Tolerance], "WATCH",
+			        "PRIORITY"
+			    )
+		displayFolder: 03 Manual Outbound
+		lineageTag: 4a501f93-62be-4b3a-9e01-6ef2ab70e4da
+
+	measure 'Manual Outbound Status Colour' =
+			SWITCH (
+			    [Manual Outbound Status],
+			    "STRONG", [Colour Strong],
+			    "STABLE", [Colour Stable],
+			    "WATCH", [Colour Watch],
+			    "PRIORITY", [Colour Priority],
+			    [Colour No Data]
+			)
+		displayFolder: 03 Manual Outbound
+		lineageTag: 45968ab1-ebc3-4edd-9b6c-64c662c1d8e1
+
+	measure 'Manual Outbound Card Border Colour' = IF ( [Highlighted KPI] = "Manual Outbound", [Manual Outbound Status Colour], [Colour Card Border] )
+		displayFolder: 03 Manual Outbound
+		lineageTag: 1fb382ff-b61a-48ed-aa10-53f202624539
+
+	measure 'Manual Outbound Card Fill Colour' = IF ( [Highlighted KPI] = "Manual Outbound", [Colour Card Highlight Fill], [Colour Card] )
+		displayFolder: 03 Manual Outbound
+		lineageTag: 92183aeb-b34b-46e5-9bf2-6995939d6288
+
+	/// Engineering referrals as a share of calls handled, month to date.
+	measure Engineering =
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Agent Daily KPI'[Engineering Referrals] ), SUM ( 'Agent Daily KPI'[Calls Handled] ) ),
+			    'Date'[Is MTD] = TRUE ()
+			)
+		formatString: 0.0%
+		displayFolder: 04 Engineering
+		lineageTag: ae4c5e7c-24d6-470f-a947-4bc304d3a83d
+
+	measure 'Engineering Volume Text' =
+			VAR _Appointments = CALCULATE ( SUM ( 'Agent Daily KPI'[Engineering Appointments] ), 'Date'[Is MTD] = TRUE () )
+			VAR _Clears = CALCULATE ( SUM ( 'Agent Daily KPI'[Circet Clears] ), 'Date'[Is MTD] = TRUE () )
+			RETURN
+			    FORMAT ( _Appointments + 0, "#,0" ) & IF ( _Appointments = 1, " appointment", " appointments" )
+			        & " · " & FORMAT ( _Clears + 0, "#,0" ) & " Circet clear"
+		displayFolder: 04 Engineering
+		lineageTag: ee9eaf0d-b5f0-46e6-8497-f0dc597f9833
+
+	measure 'Engineering Target' = 0.012
+		formatString: 0.0%
+		displayFolder: 04 Engineering
+		lineageTag: b318e70f-85f8-450f-a0af-2ed5101db678
+
+	/// Lower is better.
+	measure 'Engineering Status' =
+			VAR _Value = [Engineering]
+			VAR _Target = [Engineering Target]
+			VAR _Gap = DIVIDE ( _Target - _Value, _Target )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Value ), BLANK (),
+			        _Gap >= [Status Tolerance], "STRONG",
+			        _Gap >= 0, "STABLE",
+			        _Gap >= - [Status Tolerance], "WATCH",
+			        "PRIORITY"
+			    )
+		displayFolder: 04 Engineering
+		lineageTag: 883991d0-1832-4890-aaee-f081f453ebca
+
+	measure 'Engineering Status Colour' =
+			SWITCH (
+			    [Engineering Status],
+			    "STRONG", [Colour Strong],
+			    "STABLE", [Colour Stable],
+			    "WATCH", [Colour Watch],
+			    "PRIORITY", [Colour Priority],
+			    [Colour No Data]
+			)
+		displayFolder: 04 Engineering
+		lineageTag: 3b1996ab-3679-4184-b199-5902c3d65053
+
+	measure 'Engineering Card Border Colour' = IF ( [Highlighted KPI] = "Engineering", [Engineering Status Colour], [Colour Card Border] )
+		displayFolder: 04 Engineering
+		lineageTag: 33e0252f-9854-4133-a35a-02ee78c5f55c
+
+	measure 'Engineering Card Fill Colour' = IF ( [Highlighted KPI] = "Engineering", [Colour Card Highlight Fill], [Colour Card] )
+		displayFolder: 04 Engineering
+		lineageTag: e2aefd12-e4b2-4181-b2d4-84025247a472
+
+	/// Positive-sentiment interactions as a share of all interactions, month to date.
+	measure Sentiment =
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Agent Daily KPI'[Positive Sentiment Interactions] ), SUM ( 'Agent Daily KPI'[Interactions] ) ),
+			    'Date'[Is MTD] = TRUE ()
+			)
+		formatString: 0.0%
+		displayFolder: 05 Sentiment
+		lineageTag: 75636dce-c9bd-4216-b3a7-153c391e6a98
+
+	measure 'Sentiment Volume Text' =
+			VAR _Volume = CALCULATE ( SUM ( 'Agent Daily KPI'[Interactions] ), 'Date'[Is MTD] = TRUE () )
+			RETURN
+			    FORMAT ( _Volume, "#,0" ) & " Interactions"
+		displayFolder: 05 Sentiment
+		lineageTag: 963edf6d-2787-41c0-9c78-080752a2a86d
+
+	measure 'Sentiment Target' = 0.31
+		formatString: 0.0%
+		displayFolder: 05 Sentiment
+		lineageTag: c91164ae-9ed1-4c9b-9c86-1a5b2a4903f2
+
+	/// Higher is better.
+	measure 'Sentiment Status' =
+			VAR _Value = [Sentiment]
+			VAR _Target = [Sentiment Target]
+			VAR _Gap = DIVIDE ( _Value - _Target, _Target )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Value ), BLANK (),
+			        _Gap >= [Status Tolerance], "STRONG",
+			        _Gap >= 0, "STABLE",
+			        _Gap >= - [Status Tolerance], "WATCH",
+			        "PRIORITY"
+			    )
+		displayFolder: 05 Sentiment
+		lineageTag: e0032bb3-3cff-4126-96d6-d44d1b15513f
+
+	measure 'Sentiment Status Colour' =
+			SWITCH (
+			    [Sentiment Status],
+			    "STRONG", [Colour Strong],
+			    "STABLE", [Colour Stable],
+			    "WATCH", [Colour Watch],
+			    "PRIORITY", [Colour Priority],
+			    [Colour No Data]
+			)
+		displayFolder: 05 Sentiment
+		lineageTag: 4f962039-2cd8-4933-8958-a0cb25334039
+
+	measure 'Sentiment Card Border Colour' = IF ( [Highlighted KPI] = "Sentiment", [Sentiment Status Colour], [Colour Card Border] )
+		displayFolder: 05 Sentiment
+		lineageTag: 4c5a3fd5-6072-453d-9c7f-a4a0ef41b9d9
+
+	measure 'Sentiment Card Fill Colour' = IF ( [Highlighted KPI] = "Sentiment", [Colour Card Highlight Fill], [Colour Card] )
+		displayFolder: 05 Sentiment
+		lineageTag: d127c121-d9fb-4f9d-9695-8e13d72f5e10
+
+	/// Outbound average handle time in seconds, month to date.
+	measure 'OB AHT' =
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Agent Daily KPI'[OB Handle Seconds] ), SUM ( 'Agent Daily KPI'[OB Contacts] ) ),
+			    'Date'[Is MTD] = TRUE ()
+			)
+		formatString: #,0
+		displayFolder: 06 OB AHT
+		lineageTag: d19184ed-574e-48fc-9fcd-ed2673651555
+
+	measure 'OB AHT Volume Text' =
+			VAR _Volume = CALCULATE ( SUM ( 'Agent Daily KPI'[OB Contacts] ), 'Date'[Is MTD] = TRUE () )
+			RETURN
+			    FORMAT ( _Volume, "#,0" ) & " OB Contacts"
+		displayFolder: 06 OB AHT
+		lineageTag: a7c82365-0856-41e4-9134-e26e66ce11ac
+
+	measure 'OB AHT Target' = 800
+		formatString: #,0
+		displayFolder: 06 OB AHT
+		lineageTag: 30b0f557-fb04-4c31-8738-921875a620e0
+
+	/// Lower is better.
+	measure 'OB AHT Status' =
+			VAR _Value = [OB AHT]
+			VAR _Target = [OB AHT Target]
+			VAR _Gap = DIVIDE ( _Target - _Value, _Target )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Value ), BLANK (),
+			        _Gap >= [Status Tolerance], "STRONG",
+			        _Gap >= 0, "STABLE",
+			        _Gap >= - [Status Tolerance], "WATCH",
+			        "PRIORITY"
+			    )
+		displayFolder: 06 OB AHT
+		lineageTag: c714041d-51d7-4c51-94c9-94a2b6e7b6b6
+
+	measure 'OB AHT Status Colour' =
+			SWITCH (
+			    [OB AHT Status],
+			    "STRONG", [Colour Strong],
+			    "STABLE", [Colour Stable],
+			    "WATCH", [Colour Watch],
+			    "PRIORITY", [Colour Priority],
+			    [Colour No Data]
+			)
+		displayFolder: 06 OB AHT
+		lineageTag: 7cc42a77-887f-4b02-895a-4aca1a7f9890
+
+	measure 'OB AHT Card Border Colour' = IF ( [Highlighted KPI] = "OB AHT", [OB AHT Status Colour], [Colour Card Border] )
+		displayFolder: 06 OB AHT
+		lineageTag: a4ab9b07-00b5-43ee-92c0-cf055ee02228
+
+	measure 'OB AHT Card Fill Colour' = IF ( [Highlighted KPI] = "OB AHT", [Colour Card Highlight Fill], [Colour Card] )
+		displayFolder: 06 OB AHT
+		lineageTag: 77118c22-b671-4b8f-abcf-f66fb26841d1
+
+	/// Transfers as a share of calls handled, month to date.
+	measure Transfers =
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Agent Daily KPI'[Transfers] ), SUM ( 'Agent Daily KPI'[Calls Handled] ) ),
+			    'Date'[Is MTD] = TRUE ()
+			)
+		formatString: 0.0%
+		displayFolder: 07 Transfers
+		lineageTag: 0d1e1b4f-0825-4eaf-a774-691c751c8758
+
+	measure 'Transfers Volume Text' =
+			VAR _Volume = CALCULATE ( SUM ( 'Agent Daily KPI'[Transfers] ), 'Date'[Is MTD] = TRUE () )
+			RETURN
+			    FORMAT ( _Volume, "#,0" ) & " Transfers"
+		displayFolder: 07 Transfers
+		lineageTag: dcc040fc-25d9-408f-acbb-c528bc8436ea
+
+	measure 'Transfers Target' = 0.092
+		formatString: 0.0%
+		displayFolder: 07 Transfers
+		lineageTag: eda55d74-e8a1-4eb9-a71d-31b8a4067505
+
+	/// Lower is better.
+	measure 'Transfers Status' =
+			VAR _Value = [Transfers]
+			VAR _Target = [Transfers Target]
+			VAR _Gap = DIVIDE ( _Target - _Value, _Target )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Value ), BLANK (),
+			        _Gap >= [Status Tolerance], "STRONG",
+			        _Gap >= 0, "STABLE",
+			        _Gap >= - [Status Tolerance], "WATCH",
+			        "PRIORITY"
+			    )
+		displayFolder: 07 Transfers
+		lineageTag: 181c5bfe-021a-4263-9dab-e90a9b825b1f
+
+	measure 'Transfers Status Colour' =
+			SWITCH (
+			    [Transfers Status],
+			    "STRONG", [Colour Strong],
+			    "STABLE", [Colour Stable],
+			    "WATCH", [Colour Watch],
+			    "PRIORITY", [Colour Priority],
+			    [Colour No Data]
+			)
+		displayFolder: 07 Transfers
+		lineageTag: 92ca4c5e-8f31-4659-b1e9-51180877f12a
+
+	measure 'Transfers Card Border Colour' = IF ( [Highlighted KPI] = "Transfers", [Transfers Status Colour], [Colour Card Border] )
+		displayFolder: 07 Transfers
+		lineageTag: dbcd2b96-2527-422c-adb9-cf106f4a318b
+
+	measure 'Transfers Card Fill Colour' = IF ( [Highlighted KPI] = "Transfers", [Colour Card Highlight Fill], [Colour Card] )
+		displayFolder: 07 Transfers
+		lineageTag: ae01eb69-886b-4555-9059-94c3d5beb019
+
+	/// Credit value per call handled (GBP), month to date.
+	measure Credits =
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Agent Daily KPI'[Credit Amount] ), SUM ( 'Agent Daily KPI'[Calls Handled] ) ),
+			    'Date'[Is MTD] = TRUE ()
+			)
+		formatString: £0.00
+		displayFolder: 08 Credits
+		lineageTag: a3011e86-d5b0-436e-a3da-088afe8aaa3e
+
+	measure 'Credits Volume Text' =
+			VAR _Amount = CALCULATE ( SUM ( 'Agent Daily KPI'[Credit Amount] ), 'Date'[Is MTD] = TRUE () )
+			VAR _Transactions = CALCULATE ( SUM ( 'Agent Daily KPI'[Credit Transactions] ), 'Date'[Is MTD] = TRUE () )
+			RETURN
+			    FORMAT ( _Amount + 0, "£#,0.00" ) & " total · " & FORMAT ( _Transactions + 0, "#,0" )
+			        & IF ( _Transactions = 1, " transaction", " transactions" )
+		displayFolder: 08 Credits
+		lineageTag: f92c0248-1944-4083-879d-c518f4142d0d
+
+	measure 'Credits Target' = 0.30
+		formatString: £0.00
+		displayFolder: 08 Credits
+		lineageTag: 680d1ca8-0b27-47c3-9be7-14edfe0581ae
+
+	/// Lower is better.
+	measure 'Credits Status' =
+			VAR _Value = [Credits]
+			VAR _Target = [Credits Target]
+			VAR _Gap = DIVIDE ( _Target - _Value, _Target )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Value ), BLANK (),
+			        _Gap >= [Status Tolerance], "STRONG",
+			        _Gap >= 0, "STABLE",
+			        _Gap >= - [Status Tolerance], "WATCH",
+			        "PRIORITY"
+			    )
+		displayFolder: 08 Credits
+		lineageTag: af3e510b-66a5-47a8-8075-eab3214c5862
+
+	measure 'Credits Status Colour' =
+			SWITCH (
+			    [Credits Status],
+			    "STRONG", [Colour Strong],
+			    "STABLE", [Colour Stable],
+			    "WATCH", [Colour Watch],
+			    "PRIORITY", [Colour Priority],
+			    [Colour No Data]
+			)
+		displayFolder: 08 Credits
+		lineageTag: 70d20683-9042-4bb7-a5f8-a3b75aa6086f
+
+	measure 'Credits Card Border Colour' = IF ( [Highlighted KPI] = "Credits", [Credits Status Colour], [Colour Card Border] )
+		displayFolder: 08 Credits
+		lineageTag: 44087ab4-e208-46cb-b3a5-1307e36ec218
+
+	measure 'Credits Card Fill Colour' = IF ( [Highlighted KPI] = "Credits", [Colour Card Highlight Fill], [Colour Card] )
+		displayFolder: 08 Credits
+		lineageTag: 47917c2f-e10d-4e0d-ae3c-12b07897ef63
+
+	/// Lists the KPIs currently at PRIORITY status.
+	measure 'Focus Text' =
+			VAR _Kpis =
+			    FILTER (
+			        {
+			            ( 1, "FCR", [FCR Status] ),
+			            ( 2, "IB AHT", [IB AHT Status] ),
+			            ( 3, "Manual Outbound", [Manual Outbound Status] ),
+			            ( 4, "Engineering", [Engineering Status] ),
+			            ( 5, "Sentiment", [Sentiment Status] ),
+			            ( 6, "OB AHT", [OB AHT Status] ),
+			            ( 7, "Transfers", [Transfers Status] ),
+			            ( 8, "Credits", [Credits Status] )
+			        },
+			        [Value3] = "PRIORITY"
+			    )
+			VAR _Count = COUNTROWS ( _Kpis )
+			VAR _Names = CONCATENATEX ( _Kpis, [Value2], " & ", [Value1], ASC )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        _Count = 0, "Nothing is at priority - keep it up",
+			        _Count = 1, _Names & " is your primary focus",
+			        _Names & " are primary focuses"
+			    )
+		displayFolder: _Page text
+		lineageTag: 680cb937-c238-4a4d-8c3f-e3dd6ccdd4e8
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: f43d765d-94bd-428f-8e84-04c2c4d7d526
+		sourceColumn: Placeholder
+
+	partition 'KPI Measures' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+
