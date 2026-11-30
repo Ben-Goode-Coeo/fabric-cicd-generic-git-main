@@ -4,7 +4,7 @@
   "name": "01d3b3953c87ea913998",
   "options": {
     "targetVisualNames": [
-      "bce0ded8464f19ffe654"
+      "9d80817dbe6d9d1f090d"
     ],
     "suppressActiveSection": true,
     "preserveNewVisualVisibility": true
@@ -166,6 +166,12 @@
             },
             "singleVisual": {
               "visualType": "cardVisual",
+              "objects": {}
+            }
+          },
+          "9d80817dbe6d9d1f090d": {
+            "singleVisual": {
+              "visualType": "actionButton",
               "objects": {}
             }
           },
@@ -351,21 +357,34 @@
               ]
             }
           },
-          "a49a05664e70e0ac1965": {
+          "aa2bcedafc7b562e51a0": {
             "singleVisual": {
               "visualType": "actionButton",
-              "objects": {}
-            }
-          },
-          "9d80817dbe6d9d1f090d": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
             }
           }
         }
       }
     },
-    "objects": {}
+    "objects": {
+      "merge": {
+        "outspacePane": [
+          {
+            "properties": {
+              "expanded": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
   }
 }

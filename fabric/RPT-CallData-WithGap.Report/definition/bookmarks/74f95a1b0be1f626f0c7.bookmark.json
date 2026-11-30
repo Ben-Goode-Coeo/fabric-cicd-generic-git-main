@@ -3,9 +3,7 @@
   "displayName": "Dark Mode",
   "name": "74f95a1b0be1f626f0c7",
   "options": {
-    "targetVisualNames": [
-      "b2a4441f77213046e391"
-    ],
+    "targetVisualNames": [],
     "suppressActiveSection": true,
     "preserveNewVisualVisibility": true
   },
@@ -167,6 +165,15 @@
             "singleVisual": {
               "visualType": "cardVisual",
               "objects": {}
+            }
+          },
+          "9d80817dbe6d9d1f090d": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
             }
           },
           "b2a4441f77213046e391": {
@@ -351,13 +358,7 @@
               ]
             }
           },
-          "a49a05664e70e0ac1965": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
-          "9d80817dbe6d9d1f090d": {
+          "aa2bcedafc7b562e51a0": {
             "singleVisual": {
               "visualType": "actionButton",
               "objects": {}
@@ -366,6 +367,22 @@
         }
       }
     },
-    "objects": {}
+    "objects": {
+      "merge": {
+        "outspacePane": [
+          {
+            "properties": {
+              "expanded": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
   }
 }

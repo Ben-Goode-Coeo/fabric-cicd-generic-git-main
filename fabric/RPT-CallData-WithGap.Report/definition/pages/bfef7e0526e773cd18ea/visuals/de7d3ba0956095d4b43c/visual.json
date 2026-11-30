@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "de7d3ba0956095d4b43c",
+  "position": {
+    "x": 321.99714693295294,
+    "y": 241.88302425106991,
+    "z": 0,
+    "height": 838.11697574893014,
+    "width": 1275.6633380884452,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "callsfromnotebook"
+                    }
+                  },
+                  "Property": "Handler"
+                }
+              },
+              "queryRef": "callsfromnotebook.Handler",
+              "nativeQueryRef": "Handler"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "callsfromnotebook"
+                    }
+                  },
+                  "Property": "ServiceLine"
+                }
+              },
+              "queryRef": "callsfromnotebook.ServiceLine",
+              "nativeQueryRef": "ServiceLine",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "callsfromnotebook"
+                    }
+                  },
+                  "Property": "CallType"
+                }
+              },
+              "queryRef": "callsfromnotebook.CallType",
+              "nativeQueryRef": "CallType",
+              "active": false
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "callsfromnotebook"
+                        }
+                      },
+                      "Property": "CallStarted"
+                    }
+                  },
+                  "Function": 5
+                }
+              },
+              "queryRef": "CountNonNull(callsfromnotebook.CallStarted)",
+              "nativeQueryRef": "Count of CallStarted"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
