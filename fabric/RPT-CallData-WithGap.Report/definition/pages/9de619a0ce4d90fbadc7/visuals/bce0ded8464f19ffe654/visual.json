@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "bce0ded8464f19ffe654",
   "position": {
-    "x": 1807.1897289586307,
-    "y": 32.353780313837376,
+    "x": 1616.7509025270761,
+    "y": 32.924187725631775,
     "z": 4,
-    "height": 47.760342368045656,
-    "width": 80.114122681883032,
+    "height": 46.787003610108307,
+    "width": 270.32490974729245,
     "tabOrder": 4
   },
   "visual": {
@@ -828,46 +828,7 @@
             "Property": "Mode"
           }
         },
-        "type": "Categorical",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "d",
-              "Entity": "Display Mode",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "d"
-                          }
-                        },
-                        "Property": "Mode"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'Light'"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        }
+        "type": "Categorical"
       }
     ]
   }

@@ -19,4 +19,6 @@ ref table 'KPI Measures'
 ref table DateTableTemplate_694a9db2-31a9-4c7f-b7d9-2701dcea8479
 ref table LocalDateTable_03708cd4-ce05-4e11-92d1-f39651deb030
 ref table LocalDateTable_c29b5721-ef4f-4721-80bb-0fa37e803daf
+ref table 'Display Mode'
+ref table 'Theme Colours'
 
