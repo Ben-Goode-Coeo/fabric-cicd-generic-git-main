@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "BT Theme"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b83d208b-4a91-4eac-acc1-d1c2d79621ca"
+  }
+}

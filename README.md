@@ -258,27 +258,37 @@ Creates the target workspace and assigns it to the configured capacity. If the w
 ### apply_theme_colours.sh
 
 ```text
-scripts/apply_theme_colours.sh [--source <dir>] [--template <name>] [--report <name>]... [--keep-literals] [--no-toggle] [--check]
+scripts/apply_theme_colours.sh [--source <dir>] [--template <name>] [--buttons-from <name>] [--report <name>]... [--keep-literals] [--no-toggle] [--no-background] [--check]
 ```
 
-Gives every report the light/dark conditional formatting and Mode toggle from the template report (default `BT Theme Demo`). CI runs it before each import, so a new report picks up the formatting when it's deployed. Run it locally and commit the result to keep the repo in step with what's deployed.
+Gives every report the light/dark colours and the Light/Dark mode buttons from the template report (default `BT Theme`). CI runs it before each import, so a new report picks up the formatting when it's deployed. Run it locally and commit the result to keep the repo in step with what's deployed.
+
+`BT Theme` is the source of truth. Its `Theme Colours` measures hold each colour's light and dark value. Change a colour there, run the script, and every report follows.
 
 For each report other than the template, the script:
 
-1. Copies the `Theme Colours` and `Display Mode` tables from the template semantic model into the report's semantic model, if they're missing, and adds their `ref table` lines to `model.tmdl`. It leaves out measures that depend on measures that exist only in the template model, such as `Colour Variance`.
+1. Copies the `Theme Colours` and `Display Mode` tables from the template semantic model into the report's semantic model, if they're missing, and adds their `ref table` lines to `model.tmdl`. It leaves out measures that depend on measures that exist only in the template model, such as `Colour Variance`. If the model already has a `Theme Colours` table, the script gives its colour measures the template's light and dark values and adds any colour measures it's missing.
 2. Copies the template's custom theme file into the report and registers it in `report.json`, if the report has no custom theme.
-3. Adds the template's Light/Dark **Mode** toggle to the top-right of every page that doesn't already have one, 32px from the top and right edges. Tooltip pages don't get one. Each copy has new visual and filter IDs but keeps the `DisplayModeSync` sync group, so the mode a reader picks carries across pages. If the toggle lands on top of an existing visual, the script warns so you can move one of them in Power BI. Pass `--no-toggle` to skip this step.
-4. Binds visual colours to the `Theme Colours` measures (rules in [scripts/lib/theme_colours.jq](scripts/lib/theme_colours.jq)):
+3. Replaces the Light/Dark selector with the Light/Dark buttons copied from the template (or from the report named by `--buttons-from`), on every page except tooltip pages:
+   - The `Display Mode` slicer stays on the page, because the colour measures read it, but it's hidden. A page without one gets a hidden copy.
+   - A **Dark** button, shown in light mode, and a **Light** button, shown in dark mode, are stacked where the slicer was. If the page had no slicer, they go top-right.
+   - **Light Mode** and **Dark Mode** bookmarks are written. Each one sets the slicer on every page and swaps which button is visible. They touch only those visuals, so other slicer selections are kept.
+
+   The template report gets this step too, and nothing else. Pass `--no-toggle` to skip it.
+4. Adds a page background that follows the mode. A page's own background colour can't be bound to a measure, so the script copies the template's full-page shape filled with `Colour Background` onto every page that isn't already covered by a visible shape or image (tooltip pages excepted). The shape goes on the bottom layer; if a visual is already there, every visual on the page moves up one layer to make room. Pass `--no-background` to skip this step.
+5. Binds visual colours to the `Theme Colours` measures (rules in [scripts/lib/theme_colours.jq](scripts/lib/theme_colours.jq)). A colour the visual hasn't set gets the measure for its role:
 
 | Visual | Property | Measure |
 |--------|----------|---------|
-| All data visuals | Background, border, title font | `Colour Surface`, `Colour Border`, `Colour Text` |
-| Bar, column, line, area and combo charts | Axis labels, data labels | `Colour Muted Text`, `Colour Text` |
+| All data visuals | Background, border, title, subtitle | `Colour Surface`, `Colour Border`, `Colour Text`, `Colour Muted Text` |
+| Bar, column, line, area, combo and scatter charts | Axis labels and titles, gridlines, legend, data labels | `Colour Muted Text`, `Colour Gridline`, `Colour Text` |
 | Charts with a single series | Data colour | `Colour Brand` |
-| Card (new) | Value, label, fill, accent bar | Rules on `Display Mode Index` using the `Colour Text`, `Colour Muted Text`, `Colour Surface` and `Colour Brand` hex values |
+| Card (new), button slicer | Value, label, fill, accent bar | Rules on `Display Mode Index` using the `Colour Text`, `Colour Muted Text`, `Colour Surface` / `Colour Surface Alt` and `Colour Brand` hex values |
 | Table, matrix | Cell background and font, per value field | `Colour Surface`, `Colour Text` |
 
-The script doesn't change colours that are already bound to a measure, rule or gradient. It replaces hard-coded hex colours unless you pass `--keep-literals`. It skips shapes, images, text boxes and buttons, and it doesn't change page backgrounds. It also skips reports bound to a semantic model outside this repo (`byConnection`), because it can't add the tables to that model. Running it twice changes nothing the second time. With `--check`, it lists the files that need updating and exits non-zero without writing anything.
+A hard-coded hex colour on any of these visuals, or on a button, shape or navigator, is bound to the `Theme Colours` measure whose light or dark value is nearest, among the measures suited to that property (fills, text or lines). That keeps the design's intent: a purple button follows `Colour Brand`, a red one `Colour Negative`, a near-white card `Colour Surface`. Text on a button with a brand or status-coloured fill keeps its own colour so it stays readable. Series colours in multi-series charts aren't rebound, because matching each one to the nearest theme colour would merge them. Buttons, shapes and navigators only get their hard-coded colours rebound; unset colours on them are left alone.
+
+The script doesn't change colours that already have another source: a measure, rule or gradient. It keeps hard-coded hex colours if you pass `--keep-literals`. It skips images and text boxes (Power BI can't bind text box colours to a measure), and it leaves the page's own background colour alone (see step 4). It also skips reports bound to a semantic model outside this repo (`byConnection`), because it can't add the tables to that model. Running it twice changes nothing the second time. With `--check`, it lists the files that need updating and exits non-zero without writing anything.
 
 ### refresh_theme_tables.sh
 

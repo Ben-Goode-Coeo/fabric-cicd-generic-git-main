@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "BT Theme"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "02b3f206-d4c5-49cc-8a82-f5ead1e50005"
+  }
+}

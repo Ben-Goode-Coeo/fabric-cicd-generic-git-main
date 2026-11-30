@@ -17,7 +17,10 @@ Apply 'Theme Colours' conditional formatting to reports.
 For each report (other than the template) the script:
   1. Copies the 'Theme Colours' and 'Display Mode' tables from the template
      semantic model into the report's semantic model, if they are missing.
-     Measures that depend on template-only measures are left out.
+     Measures that depend on template-only measures are left out. Where the
+     report's model already has a Theme Colours table, its colour measures
+     are given the template's light/dark values, and colour measures it lacks
+     are added.
   2. Copies the template's custom theme (fonts, palette) into the report,
      if the report has no custom theme.
   3. Replaces the Light/Dark selector with the Light/Dark buttons copied from
@@ -29,12 +32,25 @@ For each report (other than the template) the script:
        - "Light Mode" and "Dark Mode" bookmarks are written so that each sets
          the slicer on every page and swaps which button is visible.
      The template report gets this step too, and nothing else.
-  4. Binds visual colours (background, border, title, axis labels, data
-     labels, card text, table cells) to the Theme Colours measures.
+  4. Covers every page (tooltip pages excepted) that is not already covered
+     by a visible shape or image with a copy of the template's background
+     shape: a full-page shape filled with 'Colour Background', at the bottom
+     layer, since a page's own background cannot be bound to a measure. If a
+     visual already sits at the bottom layer, every visual on the page moves
+     up one layer to make room.
+  5. Binds visual colours to the Theme Colours measures (see
+     scripts/lib/theme_colours.jq for the full list):
+       - unset colours on data visuals (background, border, title, subtitle,
+         axes, gridlines, legend, data labels, cards, button slicers, table
+         cells) get the measure for their role;
+       - hard-coded hex colours on any visual, buttons and shapes included,
+         are bound to the measure whose light or dark value is nearest, among
+         those suited to the property (fill, text or line).
 
-Colours that are already bound to a measure, rule or gradient are left alone.
-Hard-coded hex colours are replaced unless --keep-literals is given. Running
-the script twice changes nothing the second time.
+Colours that already have another source (a measure, rule or gradient) are
+left alone, as are text boxes, whose colours Power BI cannot bind to a
+measure. Hard-coded hex colours are kept with --keep-literals. Running the
+script twice changes nothing the second time.
 
 Usage:
   apply_theme_colours.sh [options]
@@ -42,14 +58,15 @@ Usage:
 Options:
   --source <dir>      Folder holding item definitions (default: fabric).
   --template <name>   Report whose model and theme are the source of truth
-                      (default: "BT Theme Demo").
+                      (default: "BT Theme").
   --report <name>     Only process this report (repeatable). Default: all.
   --keep-literals     Do not replace hard-coded hex colours.
   --buttons-from <name>
                       Report to copy the Light/Dark buttons and the hidden
                       Display Mode slicer from; it must have "Light Mode" and
-                      "Dark Mode" bookmarks (default: "My Performance").
+                      "Dark Mode" bookmarks (default: the template).
   --no-toggle         Do not add the Light/Dark buttons to pages.
+  --no-background     Do not add the background shape to pages.
   --check             Change nothing; exit 1 if any report needs updating.
   -h, --help          Show this help.
 EOF
@@ -172,6 +189,50 @@ sync_model() {
       { tr -d '\r' <"$model_tmdl" | sed -e '$a\'; echo "ref table '${table}'"; } | write_if_changed "$model_tmdl" text
     fi
   done
+
+  sync_colour_values "${model_dir}/definition/tables/Theme Colours.tmdl" \
+    "${template_model}/definition/tables/Theme Colours.tmdl"
+}
+
+# Give an existing Theme Colours table the template's light/dark values: each
+# simple colour measure, e.g.
+#   measure 'Colour Text' = IF ( [Display Mode Selected] = "Dark", "#FFFFFF", "#2A2A2A" )
+# takes the template's definition line (its lineageTag and other properties are
+# kept), and colour measures the table lacks are appended from the template.
+# Args: <theme_colours_tmdl> <template_theme_colours_tmdl>
+sync_colour_values() {
+  local dst="$1" src="$2" missing
+  [[ -f "$dst" ]] || return 0
+  missing="$(mktemp)"
+  awk -v missing="$missing" '
+    function simple(line) {
+      return line ~ /^\tmeasure '\''[^'\'']+'\'' = IF \( \[Display Mode Selected\] = "Dark", "#[0-9A-Fa-f]{6}", "#[0-9A-Fa-f]{6}" \)[ \t]*$/
+    }
+    function name_of(line,   n) { n = line; sub(/^\tmeasure '\''/, "", n); sub(/'\''.*/, "", n); return n }
+    # Pass 1: the template. Keep each simple colour measure line and its whole
+    # block (doc comments above, properties below) in template order.
+    NR == FNR {
+      if ($0 ~ /^\t\/\/\//) { doc = doc $0 "\n"; next }
+      if (simple($0)) {
+        cur = name_of($0); order[++n] = cur; line[cur] = $0; block[cur] = doc $0 "\n"; doc = ""; next
+      }
+      if (cur != "" && $0 ~ /^\t\t/) { block[cur] = block[cur] $0 "\n"; next }
+      cur = ""; doc = ""; next
+    }
+    # Pass 2: the report table.
+    simple($0) && (name_of($0) in line) { seen[name_of($0)] = 1; print line[name_of($0)]; next }
+    { print }
+    END {
+      for (i = 1; i <= n; i++) if (!(order[i] in seen)) {
+        printf "\n%s", block[order[i]]
+        print order[i] > missing
+      }
+    }
+  ' <(tr -d '\r' <"$src") <(tr -d '\r' <"$dst") | write_if_changed "$dst" text
+  while IFS= read -r measure; do
+    log_info "  Added colour measure '${measure}' from the template"
+  done <"$missing"
+  rm -f "$missing"
 }
 
 # Copy the template's custom theme into the report when it has none.
@@ -441,6 +502,70 @@ add_mode_buttons() {
   return 0
 }
 
+# --- Page background ---------------------------------------------------------
+# A page's own background colour cannot be bound to a measure, so the page is
+# covered with a shape whose fill is 'Colour Background', behind every visual.
+
+# jq: true for a shape filled with the 'Colour Background' measure.
+BACKGROUND_SHAPE_JQ='(.visual.visualType // "") == "shape"
+  and ([.visual.objects.fill[]?.properties.fillColor.solid.color.expr.Measure
+        | select(.Expression.SourceRef.Entity == "Theme Colours" and .Property == "Colour Background")] | length > 0)'
+
+# Add the template's background shape to every page (tooltip pages excepted)
+# that is not already covered by a visible shape or image. It goes at the
+# bottom (z 0); if a visual already sits there, every visual on the page moves
+# up one layer (z and tab order) to make room.
+# Args: <report_dir> <background_shape_tpl>
+add_page_backgrounds() {
+  local report_dir="$1" tpl="$2"
+  local verb="Added"; [[ "$CHECK" == "true" ]] && verb="Would add"
+  local page_dir page_json visuals_dir page_name pw ph summary id file
+  for page_dir in "${report_dir}"/definition/pages/*/; do
+    page_dir="${page_dir%/}"
+    page_json="${page_dir}/page.json"
+    [[ -f "$page_json" ]] || continue
+    if jqr -e '.type == "Tooltip" or .pageBinding.type == "Tooltip"' "$page_json" >/dev/null; then
+      continue
+    fi
+    page_name="$(jqr -r '.displayName' "$page_json")"
+    pw="$(jqr '.width // 1280' "$page_json")"
+    ph="$(jqr '.height // 720' "$page_json")"
+    visuals_dir="${page_dir}/visuals"
+    mkdir -p "$visuals_dir"
+
+    # One line per visual: {file, z, covers}.
+    summary="$(find "$visuals_dir" -name visual.json -print0 | sort -z \
+      | xargs -0 -r jq -c --argjson pw "$pw" --argjson ph "$ph" '
+          {file: input_filename, z: (.position.z // 0),
+           covers: ((.isHidden // false | not)
+                    and ((.visual.visualType // "") | IN("shape", "basicShape", "image"))
+                    and .position != null
+                    and .position.x <= 0 and .position.y <= 0
+                    and .position.x + .position.width >= $pw
+                    and .position.y + .position.height >= $ph)}' \
+      | jqr -s '.')"
+    [[ -n "$summary" ]] || summary="[]"
+    [[ "$(jqr 'any(.[]; .covers)' <<<"$summary")" == "true" ]] && continue
+
+    if [[ "$(jqr 'any(.[]; .z <= 0)' <<<"$summary")" == "true" ]]; then
+      while IFS= read -r file; do
+        jq '.position.z = ((.position.z // 0) + 1)
+            | if .position.tabOrder != null then .position.tabOrder += 1 else . end' "$file" \
+          | write_if_changed "$file" json
+      done < <(jqr -r '.[].file' <<<"$summary")
+    fi
+
+    id="$(new_id)"
+    jq --arg id "$id" --argjson pw "$pw" --argjson ph "$ph" '
+      .name = $id
+      | .position = {x: 0, y: 0, z: 0, width: $pw, height: $ph, tabOrder: 0}
+      | del(.parentGroupName, .isHidden)
+    ' "$tpl" | write_if_changed "${visuals_dir}/${id}/visual.json" json
+    log_info "  ${verb} background shape to page '${page_name}'"
+  done
+  return 0
+}
+
 # Bind every visual in the report to the Theme Colours measures.
 # Args: <report_dir> <colours_json>
 sync_visuals() {
@@ -453,8 +578,8 @@ sync_visuals() {
 }
 
 main() {
-  local source_dir="" template="BT Theme Demo" keep_literals="false" add_toggle="true"
-  local buttons_from="My Performance"
+  local source_dir="" template="BT Theme" keep_literals="false" add_toggle="true"
+  local buttons_from="" add_background="true"
   local -a only_reports=()
   
   while [[ $# -gt 0 ]]; do
@@ -465,6 +590,7 @@ main() {
       --keep-literals) keep_literals="true"; shift ;;
       --buttons-from) buttons_from="${2:-}"; shift 2 ;;
       --no-toggle) add_toggle="false"; shift ;;
+      --no-background) add_background="false"; shift ;;
       --check) CHECK="true"; shift ;;
       -h|--help) usage; exit 0 ;;
       *) die "Unknown argument: $1" ;;
@@ -488,12 +614,19 @@ main() {
 
   local mode_tpls="" slicer_tpl="" dark_tpl="" light_tpl=""
   if [[ "$add_toggle" == "true" ]]; then
+    buttons_from="${buttons_from:-$template}"
     local buttons_report="${source_dir}/${buttons_from}.Report"
     [[ -d "$buttons_report" ]] || die "Report to copy the Light/Dark buttons from not found: ${buttons_report}"
     mode_tpls="$(find_mode_templates "$buttons_report")" \
       || die "Cannot copy the Light/Dark buttons from '${buttons_from}'"
     IFS=$'\t' read -r slicer_tpl dark_tpl light_tpl <<<"$mode_tpls"
     log_info "Copying the Light/Dark buttons from '${buttons_from}'"
+  fi
+
+  local background_tpl=""
+  if [[ "$add_background" == "true" ]]; then
+    background_tpl="$(find_visual "$template_report" "$BACKGROUND_SHAPE_JQ")" \
+      || die "Template has no shape filled with 'Colour Background' to copy as the page background (use --no-background to skip)"
   fi
 
   local report_dir name pbir model_path model_dir processed=0
@@ -525,6 +658,7 @@ main() {
 
     sync_model "$model_dir" "$template_model" || continue
     sync_theme "$report_dir" "$template_report"
+    [[ "$add_background" == "true" ]] && add_page_backgrounds "$report_dir" "$background_tpl"
     [[ "$add_toggle" == "true" ]] && add_mode_buttons "$report_dir" "$slicer_tpl" "$dark_tpl" "$light_tpl"
     sync_visuals "$report_dir" "$colours" "$keep_literals"
     processed=$((processed + 1))
