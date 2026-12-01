@@ -23,7 +23,7 @@ table 'Theme Colours'
 		lineageTag: eb650509-ed2c-423a-8142-f69503cbea4f
 
 	/// Hex colour for header band in the selected display mode (from design-system.json).
-	measure 'Colour Header Band' = IF ( [Display Mode Selected] = "Dark", "#FFFFFF", "#111111" )
+	measure 'Colour Header Band' = IF ( [Display Mode Selected] = "Dark", "#16162E", "#5514B4" )
 		displayFolder: Colours
 		lineageTag: 504d7c09-0ae6-4fa0-aa72-7b9eb96f175a
 
@@ -98,3 +98,15 @@ table 'Theme Colours'
 				in
 				    Source
 
+
+	measure 'Colour Card' = IF ( [Display Mode Selected] = "Dark", "#1B1B33", "#F0F0F0" )
+		displayFolder: Colours
+		lineageTag: 90ac3dd6-db26-447b-b3d5-13519dace1b8
+
+	measure 'Colour Card Border' = IF ( [Display Mode Selected] = "Dark", "#9B6BE0", "#DC00E0" )
+		displayFolder: Colours
+		lineageTag: 80000246-4c4a-4d30-b250-138e61610eda
+
+	measure 'Colour Card Highlight Fill' = IF ( [Display Mode Selected] = "Dark", "#6B2FB3", "#5514B4" )
+		displayFolder: Colours
+		lineageTag: 3a71091d-46c6-4abd-a1ab-26e009b97706

@@ -34,8 +34,10 @@ For each report (other than the template) the script:
      The template report gets this step too, and nothing else.
   4. Covers every page (tooltip pages excepted) that is not already covered
      by a visible shape or image with a copy of the template's background
-     shape: a full-page shape filled with 'Colour Background', at the bottom
-     layer, since a page's own background cannot be bound to a measure. If a
+     shape: a shape filled with 'Colour Background', exactly the size of the
+     canvas with no padding, at the bottom layer, since a page's own
+     background cannot be bound to a measure. Background shapes already on a
+     page are refitted to the canvas the same way. If a
      visual already sits at the bottom layer, every visual on the page moves
      up one layer to make room.
   5. Binds visual colours to the Theme Colours measures (see
@@ -511,10 +513,19 @@ BACKGROUND_SHAPE_JQ='(.visual.visualType // "") == "shape"
   and ([.visual.objects.fill[]?.properties.fillColor.solid.color.expr.Measure
         | select(.Expression.SourceRef.Entity == "Theme Colours" and .Property == "Colour Background")] | length > 0)'
 
+# jq (needs $pw, $ph): size a background shape to exactly the canvas, with no
+# container padding (Power BI otherwise insets the fill from the page edges).
+BACKGROUND_FIT_JQ='.position.x = 0 | .position.y = 0
+  | .position.width = $pw | .position.height = $ph
+  | .visual.visualContainerObjects.padding = [{properties:
+      ({top: 0, bottom: 0, left: 0, right: 0} | map_values({expr: {Literal: {Value: "0D"}}}))}]'
+
 # Add the template's background shape to every page (tooltip pages excepted)
 # that is not already covered by a visible shape or image. It goes at the
 # bottom (z 0); if a visual already sits there, every visual on the page moves
-# up one layer (z and tab order) to make room.
+# up one layer (z and tab order) to make room. The shape fills the canvas with
+# no padding; background shapes already on a page (a 'Colour Background' shape
+# anchored at the top-left corner) are refitted the same way.
 # Args: <report_dir> <background_shape_tpl>
 add_page_backgrounds() {
   local report_dir="$1" tpl="$2"
@@ -532,6 +543,15 @@ add_page_backgrounds() {
     ph="$(jqr '.height // 720' "$page_json")"
     visuals_dir="${page_dir}/visuals"
     mkdir -p "$visuals_dir"
+
+    # Refit existing background shapes to the canvas.
+    while IFS= read -r -d '' file; do
+      if jqr -e "(${BACKGROUND_SHAPE_JQ}) and .position != null
+                 and .position.x <= 0 and .position.y <= 0" "$file" >/dev/null; then
+        jq --argjson pw "$pw" --argjson ph "$ph" "$BACKGROUND_FIT_JQ" "$file" \
+          | write_if_changed "$file" json
+      fi
+    done < <(find "$visuals_dir" -name visual.json -print0)
 
     # One line per visual: {file, z, covers}.
     summary="$(find "$visuals_dir" -name visual.json -print0 | sort -z \
@@ -560,6 +580,7 @@ add_page_backgrounds() {
       .name = $id
       | .position = {x: 0, y: 0, z: 0, width: $pw, height: $ph, tabOrder: 0}
       | del(.parentGroupName, .isHidden)
+      | '"$BACKGROUND_FIT_JQ"'
     ' "$tpl" | write_if_changed "${visuals_dir}/${id}/visual.json" json
     log_info "  ${verb} background shape to page '${page_name}'"
   done
