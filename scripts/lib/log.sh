@@ -8,6 +8,12 @@ if [[ -n "${__FABRIC_LOG_SH_LOADED:-}" ]]; then
 fi
 __FABRIC_LOG_SH_LOADED=1
 
+# On Git Bash / Cygwin, a Windows-native jq writes CRLF line endings, which
+# leave a trailing \r on every $(jq ...) result. --binary makes it write LF.
+if [[ "${OSTYPE:-}" == msys* || "${OSTYPE:-}" == cygwin* ]]; then
+  jq() { command jq --binary "$@"; }
+fi
+
 # Enable color only when stderr is a terminal.
 if [[ -t 2 ]]; then
   __LOG_RED=$'\033[0;31m'

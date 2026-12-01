@@ -42,14 +42,16 @@ build_request_body() {
   printf '[]' > "$parts_file"
 
   while IFS= read -r -d '' file; do
-    rel="/${file#"${source_dir}/"}"
+    # No leading slash here: Git Bash would rewrite "/x" into "C:/Program Files/Git/x"
+    # when passing it to a Windows-native jq. The slash is added inside jq instead.
+    rel="${file#"${source_dir}/"}"
     local payload_file
     payload_file="$(mktemp)"
     base64 < "$file" | tr -d '\n' > "$payload_file"
     jq -c \
       --arg path "$rel" \
       --rawfile payload "$payload_file" \
-      '. + [{path: $path, payload: $payload, payloadType: "InlineBase64"}]' \
+      '. + [{path: ("/" + $path), payload: $payload, payloadType: "InlineBase64"}]' \
       "$parts_file" > "${parts_file}.tmp" && mv "${parts_file}.tmp" "$parts_file"
     rm -f "$payload_file"
   done < <(find "$source_dir" -type f -print0 | sort -z)
