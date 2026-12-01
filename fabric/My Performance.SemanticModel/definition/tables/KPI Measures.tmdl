@@ -22,18 +22,6 @@ table 'KPI Measures'
 		displayFolder: _Formatting\Status colours
 		lineageTag: 9e587c8b-b744-4f5c-a605-8c2fceb0dabb
 
-	measure 'Colour Card' = "#15152B"
-		displayFolder: _Formatting\Card colours
-		lineageTag: f6b2a6b9-48d1-477b-9a81-05171d5678eb
-
-	measure 'Colour Card Border' = "#34345A"
-		displayFolder: _Formatting\Card colours
-		lineageTag: f64525ae-76d1-46a1-9a17-ac072894a80b
-
-	measure 'Colour Card Highlight Fill' = "#24172C"
-		displayFolder: _Formatting\Card colours
-		lineageTag: 192fde98-b8dd-455f-bd3d-779ca084e229
-
 	/// How far from target (as a share of target) counts as STRONG (better) or PRIORITY (worse).
 	measure 'Status Tolerance' = 0.05
 		formatString: 0%
