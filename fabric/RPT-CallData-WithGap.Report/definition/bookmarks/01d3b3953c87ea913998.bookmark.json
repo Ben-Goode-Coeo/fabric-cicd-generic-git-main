@@ -6,8 +6,7 @@
     "targetVisualNames": [
       "bce0ded8464f19ffe654",
       "9d80817dbe6d9d1f090d",
-      "a49a05664e70e0ac1965",
-      "aa2bcedafc7b562e51a0",
+      "7dd7315ffc8310bd9c25",
       "799b5fae524e6867990b",
       "07001d808d0a362f7de1",
       "deff0b57683e9b139108"
@@ -15,7 +14,7 @@
     "suppressActiveSection": true
   },
   "explorationState": {
-    "version": "1.0",
+    "version": "1.3",
     "activeSection": "9de619a0ce4d90fbadc7",
     "sections": {
       "9de619a0ce4d90fbadc7": {
@@ -117,13 +116,7 @@
               "objects": {}
             }
           },
-          "a49a05664e70e0ac1965": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
-          "aa2bcedafc7b562e51a0": {
+          "7dd7315ffc8310bd9c25": {
             "singleVisual": {
               "visualType": "actionButton",
               "objects": {},
