@@ -4,10 +4,10 @@
   "position": {
     "x": 1590.7765350376626,
     "y": 31.788176215475918,
-    "z": 41,
+    "z": 12000,
     "height": 48,
     "width": 72,
-    "tabOrder": 41
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "actionButton",
@@ -302,5 +302,6 @@
     },
     "drillFilterOtherVisuals": true
   },
+  "isHidden": true,
   "howCreated": "InsertVisualButton"
 }

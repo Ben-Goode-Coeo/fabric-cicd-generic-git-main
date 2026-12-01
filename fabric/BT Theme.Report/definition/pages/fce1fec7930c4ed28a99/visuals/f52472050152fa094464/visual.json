@@ -4,10 +4,10 @@
   "position": {
     "x": 1590.7765350376626,
     "y": 31.788176215475918,
-    "z": 42,
+    "z": 13000,
     "height": 48,
     "width": 72,
-    "tabOrder": 42
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "actionButton",
@@ -178,7 +178,7 @@
                           "Entity": "Theme Colours"
                         }
                       },
-                      "Property": "Colour Surface"
+                      "Property": "Colour Surface Alt"
                     }
                   }
                 }
@@ -269,6 +269,42 @@
             "id": "disabled"
           }
         }
+      ],
+      "outline": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "lineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Theme Colours"
+                        }
+                      },
+                      "Property": "Colour Border"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -309,6 +345,5 @@
     },
     "drillFilterOtherVisuals": true
   },
-  "isHidden": true,
   "howCreated": "InsertVisualButton"
 }

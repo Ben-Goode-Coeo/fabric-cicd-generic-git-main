@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "9eeb53f39565b4403732",
   "position": {
     "x": 1454.7765350376626,
     "y": 31.788176215475918,
-    "z": 20,
+    "z": 3000,
     "height": 48,
     "width": 208,
-    "tabOrder": 20
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "advancedSlicerVisual",
@@ -67,7 +67,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'Light'"
+                                "Value": "'Dark'"
                               }
                             }
                           ]
@@ -796,24 +796,6 @@
       "fieldChanges": true,
       "filterChanges": true
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "84cf7f51634e4b30a967",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Display Mode"
-              }
-            },
-            "Property": "Mode"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   },
   "isHidden": true
 }

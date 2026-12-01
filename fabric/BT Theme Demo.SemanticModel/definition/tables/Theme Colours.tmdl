@@ -23,7 +23,7 @@ table 'Theme Colours'
 		lineageTag: eb650509-ed2c-423a-8142-f69503cbea4f
 
 	/// Hex colour for header band in the selected display mode (from design-system.json).
-	measure 'Colour Header Band' = IF ( [Display Mode Selected] = "Dark", "#16162E", "#5514B4" )
+	measure 'Colour Header Band' = IF ( [Display Mode Selected] = "Dark", "#FFFFFF", "#111111" )
 		displayFolder: Colours
 		lineageTag: 504d7c09-0ae6-4fa0-aa72-7b9eb96f175a
 

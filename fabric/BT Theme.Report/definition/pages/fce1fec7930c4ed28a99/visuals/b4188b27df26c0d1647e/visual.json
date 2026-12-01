@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "b4188b27df26c0d1647e",
   "position": {
     "x": 1128,
     "y": 296,
-    "z": 40,
+    "z": 10000,
     "height": 408,
     "width": 760,
-    "tabOrder": 40
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "barChart",
@@ -52,21 +52,6 @@
         }
       },
       "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "Dummy Data - Measures"
-                  }
-                },
-                "Property": "New Connections"
-              }
-            },
-            "direction": "Descending"
-          }
-        ],
         "isDefaultSort": true
       }
     },

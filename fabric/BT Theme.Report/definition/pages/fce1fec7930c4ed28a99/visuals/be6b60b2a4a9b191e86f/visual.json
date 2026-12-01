@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "be6b60b2a4a9b191e86f",
   "position": {
     "x": 32,
     "y": 296,
-    "z": 40,
+    "z": 11000,
     "height": 408,
     "width": 1072,
-    "tabOrder": 40
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "columnChart",
@@ -52,21 +52,6 @@
         }
       },
       "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "Dummy Data - Date"
-                  }
-                },
-                "Property": "Month Key"
-              }
-            },
-            "direction": "Ascending"
-          }
-        ],
         "isDefaultSort": true
       }
     },
