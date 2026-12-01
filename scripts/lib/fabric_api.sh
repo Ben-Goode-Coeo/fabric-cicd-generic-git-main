@@ -166,7 +166,7 @@ fabric::poll_operation() {
       Failed)
         local err details
         err="$(jq -r '.error.message // "no error detail"' <<<"$body")"
-        details="$(jq -r '(.error.moreDetails // [])[] | "  [\(.relatedResource.resourceType // "unknown"):\(.relatedResource.resourceId // "?")] \(.errorCode // ""): \(.message // "" | .[0:300])"' <<<"$body" 2>/dev/null)"
+        details="$(jq -r '(.error.moreDetails // [])[] | "  [\(.relatedResource.resourceType // "unknown"):\(.relatedResource.resourceId // "?")] \(.errorCode // ""): \(.message // "" | .[0:1200])"' <<<"$body" 2>/dev/null)"
         log_error "Operation ${op_id} failed: ${err}"
         if [[ -n "$details" ]]; then
           log_error "Details:"
