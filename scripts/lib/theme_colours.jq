@@ -10,7 +10,11 @@
 #                   visual that the rules below leave unbound, each with the
 #                   name of a per-type measure that would make it follow the
 #                   mode and a suggested dark value:
-#                   [{name, object, property, light, dark, basis}]
+#                   [{name, object, property, light, dark, basis}];
+#                   "styles" echoes {type, entries}: the colours on a
+#                   (template) visual bound to Theme Colours (see style_entries).
+#   $styles         (optional, --argjson, bind mode) {"<visualType>": [entry]}
+#                   from the template's visuals; applied before the rules.
 #
 # A per-type measure is named "Colour <Visual Type> <Object> <Property>", e.g.
 # 'Colour Gauge Target Color'. When the Theme Colours table has one, the
@@ -196,6 +200,65 @@ def bind_slots:
         end)
   end;
 
+# --- Copying colours from the template visual of the same type --------------
+# The template's visuals are styled by hand. Every colour on a template visual
+# that is bound to a Theme Colours measure (directly, or by a rule on Display
+# Mode Index) is copied onto the report visuals of the same type, so they
+# follow the template rather than the generic role rules above.
+
+# Theme Colours measures a value references, and whether it references others.
+def tc_refs: [.. | objects | .Measure? // empty | objects
+              | select(.Expression.SourceRef.Entity? == "Theme Colours") | .Property] | unique;
+def other_refs: [.. | objects | .Measure? // empty | objects
+                 | select(.Expression.SourceRef.Entity? != "Theme Colours")];
+def tc_bound: type == "object" and has("solid") and (tc_refs | length) > 0 and (other_refs | length) == 0;
+
+# A selector that means the same on any visual of the type: none, a state id
+# ("default", "hover"...), or "every series". Field-specific ones do not carry.
+def portable_sel:
+  . == null
+  or (type == "object" and (keys - ["id"]) == [])
+  or (type == "object" and keys == ["data"] and (.data | all(type == "object" and keys == ["dataViewWildcard"])));
+
+# Theme-bound colours on a template visual:
+# [{group, object, selector, prop, value, measures}]
+def style_entries:
+  if is_data_visual | not then [] else
+    [("objects", "visualContainerObjects") as $g
+     | (.visual[$g] // {}) | to_entries[] | .key as $o
+     | .value[]? | (.selector // null) as $s | select($s | portable_sel)
+     | (.properties // {}) | to_entries[] | select(.value | tc_bound)
+     | {group: $g, object: $o, selector: $s, prop: .key, value: .value, measures: (.value | tc_refs)}]
+  end;
+
+# Set <group>.<object>[selector].properties.<prop> = $value, unset or not.
+def set_prop($group; $object; $selector; $prop; $value):
+  (.visual[$group][$object] // []) as $entries
+  | ($entries | map((.selector // null) == $selector) | index(true)) as $i
+  | if $i == null then
+      .visual[$group][$object] = $entries + [
+        {properties: {($prop): $value}} + (if $selector == null then {} else {selector: $selector} end)
+      ]
+    else .visual[$group][$object][$i].properties[$prop] = $value end;
+
+# Apply $styles ({"<visualType>": [style entry]}) to this visual. A colour is
+# replaced when unset, hard-coded (unless $keep_literals) or already bound to
+# Theme Colours; one with another source (the report's own measure, a
+# gradient, a rule on another field) is kept.
+def apply_template_styles($styles):
+  if is_data_visual | not then . else
+    ($styles[.visual.visualType] // []) as $entries
+    # One colour for every data point would merge the series.
+    | ((projections("Series") | length) > 0 or (projections("Y") | length) > 1) as $multi
+    | reduce $entries[] as $e (.;
+        ((.visual[$e.group][$e.object] // []) | map(select((.selector // null) == $e.selector))
+         | .[0].properties[$e.prop]?) as $cur
+        | if $e.object == "dataPoint" and $multi then .
+          elif $cur == null or ($cur | tc_bound) or (($keep_literals | not) and ($cur | literal_hex) != null)
+          then set_prop($e.group; $e.object; $e.selector; $e.prop; $e.value)
+          else . end)
+  end;
+
 # --- Suggesting a dark value for a new measure -------------------------------
 
 def hex2: [(. / 16 | floor), (. % 16)] | map("0123456789ABCDEF"[.:.+1]) | join("");
@@ -322,4 +385,8 @@ else
     else . end
 end;
 
-if ($ARGS.named.mode // "bind") == "slots" then theme | slots else theme | bind_slots end
+($ARGS.named.mode // "bind") as $mode
+| if $mode == "slots" then theme | slots
+  elif $mode == "styles" then {type: .visual.visualType, entries: style_entries}
+  # Template colours first: the role rules then only fill what is still unset.
+  else apply_template_styles($ARGS.named.styles // {}) | theme | bind_slots end

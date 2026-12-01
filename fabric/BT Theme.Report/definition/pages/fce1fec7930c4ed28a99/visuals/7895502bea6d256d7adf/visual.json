@@ -366,6 +366,22 @@
                   "Value": "true"
                 }
               }
+            },
+            "dividerColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Theme Colours"
+                        }
+                      },
+                      "Property": "Colour Gridline"
+                    }
+                  }
+                }
+              }
             }
           },
           "selector": {
