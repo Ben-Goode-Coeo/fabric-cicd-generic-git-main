@@ -258,12 +258,20 @@ Creates the target workspace and assigns it to the configured capacity. If the w
 ### apply_theme_colours.sh
 
 ```text
-scripts/apply_theme_colours.sh [--source <dir>] [--template <name>] [--buttons-from <name>] [--report <name>]... [--keep-literals] [--no-toggle] [--no-background] [--check]
+scripts/apply_theme_colours.sh [--source <dir>] [--template <name>] [--buttons-from <name>] [--report <name>]... [--keep-literals] [--no-toggle] [--no-background] [--no-new-types] [--template-log <file>] [--check]
 ```
 
 Gives every report the light/dark colours and the Light/Dark mode buttons from the template report (default `BT Theme`). CI runs it before each import, so a new report picks up the formatting when it's deployed. Run it locally and commit the result to keep the repo in step with what's deployed.
 
 `BT Theme` is the source of truth. Its `Theme Colours` measures hold each colour's light and dark value. Change a colour there, run the script, and every report follows.
+
+The template should hold one of every visual type the reports use, so its styling can be checked in both modes. Before it touches any report, the script adds each visual type that a report uses but the template lacks (text boxes and images aside):
+
+- One visual of that type is copied onto the template page **New Visual Types**, without its fields, filters or any formatting that reads the report's own model.
+- Each hard-coded colour on that type that the rules below don't bind gets its own measure in the template's `Theme Colours` table, named `Colour <Type> <Object> <Property>` (for example `Colour Gauge Target Color`), in the display folder `Colours\<type>`. The light value is the report's colour. The dark value is the dark value of the palette colour with the same light value, or a guess (same hue, lightness mirrored) if there isn't one. Step 1 below copies the new measures to every model, and step 5 binds the colours to them.
+- An entry is added to [docs/theme-template-changes.md](docs/theme-template-changes.md) (or the file given by `--template-log`). It lists where the type was found, the new measures and how each dark value was chosen, and a checklist of what's left to do in the template: bind the visual to template fields, check guessed dark values, cover any colours the visual leaves at their defaults, and move the visual to a proper page.
+
+Commit the template changes and the log entry. In CI the template gets the same changes before import, but the log entry is lost with the build. Pass `--no-new-types` to skip this step.
 
 For each report other than the template, the script:
 

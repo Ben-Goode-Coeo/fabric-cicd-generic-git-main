@@ -5,6 +5,16 @@
 #   $colours        {"Colour Text": {"light": "#2A2A2A", "dark": "#F7F7F7"}, ...}
 #                   parsed from the template's 'Theme Colours' table.
 #   $keep_literals  true to leave hard-coded hex colours untouched.
+#   $mode           (optional, --arg) "bind" (default) writes the visual back;
+#                   "slots" instead lists the hard-coded colours on a data
+#                   visual that the rules below leave unbound, each with the
+#                   name of a per-type measure that would make it follow the
+#                   mode and a suggested dark value:
+#                   [{name, object, property, light, dark, basis}]
+#
+# A per-type measure is named "Colour <Visual Type> <Object> <Property>", e.g.
+# 'Colour Gauge Target Color'. When the Theme Colours table has one, the
+# matching hard-coded colour on that visual type is bound to it.
 #
 # A colour that already has a source other than a hard-coded hex value (a
 # measure, a rule, a gradient) is treated as deliberate and left alone.
@@ -156,6 +166,102 @@ def strong_fill_sels:
     else [] end)
   | unique;
 
+# --- Per-type measures for visual types the rules above do not know ----------
+
+# "scatterChart" -> "Scatter Chart"
+def words: gsub("(?<a>[a-z0-9])(?<b>[A-Z])"; "\(.a) \(.b)") | split(" ")
+  | map(select(. != "") | (.[:1] | ascii_upcase) + .[1:]) | join(" ");
+def slot_name($type; $object; $prop): "Colour \([$type, $object, $prop] | map(words) | join(" "))";
+
+# Series colours are a categorical palette; they get no per-type measure.
+def slot_objects: (.visual.objects // {}) | keys | map(select(. != "dataPoint"));
+
+def is_data_visual:
+  .visual != null and (.visual.visualType as $t | (skipped_types + hand_styled_types) | index($t) | not)
+  and (is_mode_toggle | not);
+
+# Bind each hard-coded colour that has a per-type measure to that measure.
+def bind_slots:
+  if $keep_literals or (is_data_visual | not) then . else
+    .visual.visualType as $type
+    | reduce slot_objects[] as $o (.;
+        if (.visual.objects[$o] | type) != "array" then . else
+          .visual.objects[$o] |= map(
+            if (.properties | type) != "object" then . else
+              .properties |= with_entries(
+                slot_name($type; $o; .key) as $m
+                | if (.value | literal_hex) != null and $colours[$m] != null
+                  then .value = by_measure($m) else . end)
+            end)
+        end)
+  end;
+
+# --- Suggesting a dark value for a new measure -------------------------------
+
+def hex2: [(. / 16 | floor), (. % 16)] | map("0123456789ABCDEF"[.:.+1]) | join("");
+def to_hex: "#" + (map(if . < 0 then 0 elif . > 255 then 255 else . end | round | hex2) | join(""));
+
+# [r, g, b] (0-255) -> [h, s, l] (0-1).
+def to_hsl:
+  map(. / 255) as [$r, $g, $b]
+  | ([$r, $g, $b] | max) as $mx | ([$r, $g, $b] | min) as $mn
+  | (($mx + $mn) / 2) as $l
+  | if $mx == $mn then [0, 0, $l] else
+      ($mx - $mn) as $d
+      | (if $l > 0.5 then $d / (2 - $mx - $mn) else $d / ($mx + $mn) end) as $s
+      | (if $mx == $r then (($g - $b) / $d + (if $g < $b then 6 else 0 end))
+         elif $mx == $g then (($b - $r) / $d + 2)
+         else (($r - $g) / $d + 4) end) / 6 as $h
+      | [$h, $s, $l]
+    end;
+
+# [h, s, l] (0-1) -> [r, g, b] (0-255).
+def from_hsl:
+  . as [$h, $s, $l]
+  | if $s == 0 then [$l, $l, $l] | map(. * 255) else
+      (if $l < 0.5 then $l * (1 + $s) else $l + $s - $l * $s end) as $q
+      | (2 * $l - $q) as $p
+      | def channel($t0):
+          ($t0 | if . < 0 then . + 1 elif . > 1 then . - 1 else . end) as $t
+          | if $t < 1/6 then $p + ($q - $p) * 6 * $t
+            elif $t < 1/2 then $q
+            elif $t < 2/3 then $p + ($q - $p) * (2/3 - $t) * 6
+            else $p end;
+        [channel($h + 1/3), channel($h), channel($h - 1/3)] | map(. * 255)
+    end;
+
+# A dark-mode value for a colour designed for light mode: the dark value of the
+# palette colour whose light value is (nearly) the same, else the same hue with
+# its lightness mirrored. {dark, basis}
+# Candidates are the roles suited to $kind, in the same order (and so with the
+# same tie-breaks) as the hard-coded colour rebinding above.
+def suggest_dark($kind; $hex):
+  ("'\($hex)'" | rgb) as $c
+  | (roles($kind) | map({name: ., dark: $colours[.].dark, d: ("'\($colours[.].light)'" | rgb | distance(.; $c))})
+     | min_by(.d)) as $near
+  | if $near != null and $near.d <= 1300 then {dark: $near.dark, basis: "light value matches '\($near.name)'"}
+    else ($c | to_hsl) as $hsl
+      | ([[1 - $hsl[2], 0.12] | max, 0.88] | min) as $l
+      | {dark: ($hsl | .[2] = $l | from_hsl | to_hex),
+         basis: (if ($l - $hsl[2] | fabs) < 0.1 then "guessed: mid-tone, kept close to the light value"
+                 else "guessed: same hue, lightness mirrored" end)}
+    end;
+
+# Hard-coded colours left after the rules have run, one per per-type measure.
+def slots:
+  if is_data_visual | not then [] else
+    .visual.visualType as $type
+    | [slot_objects[] as $o
+       | .visual.objects[$o][]? | select((.properties | type) == "object")
+       | .properties | to_entries[]
+       | (.value | literal_hex) as $hex | select($hex != null)
+       | ($hex | ltrimstr("'") | rtrimstr("'") | ascii_upcase) as $light
+       | {name: slot_name($type; $o; .key), object: $o, property: .key, light: $light}
+         + suggest_dark(kind_of($o; .key); $light)]
+    | unique_by(.name)
+  end;
+
+def theme:
 if .visual == null or (.visual.visualType as $t | skipped_types | index($t)) or is_mode_toggle then .
 elif (.visual.visualType as $t | hand_styled_types | index($t)) then
   strong_fill_sels as $keep
@@ -214,4 +320,6 @@ else
           | bind("objects"; "values"; $sel; "fontColor"; by_measure("Colour Text")))
 
     else . end
-end
+end;
+
+if ($ARGS.named.mode // "bind") == "slots" then theme | slots else theme | bind_slots end
