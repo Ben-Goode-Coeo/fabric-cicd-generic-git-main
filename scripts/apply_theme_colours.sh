@@ -55,7 +55,14 @@ Then, for each report (other than the template) the script:
      up one layer to make room.
   5. Binds visual colours to the Theme Colours measures (see
      scripts/lib/theme_colours.jq for the full list):
-       - unset colours on data visuals (background, border, title, subtitle,
+       - colours the template binds to a Theme Colours measure are copied
+         from the template visual of the same type (the first one in page
+         order, the "New Visual Types" page last), wherever they apply to
+         any visual of the type (not to one field) and the report's model
+         has the measures. They replace unset, hard-coded and Theme
+         Colours-bound colours; series colours are not copied onto visuals
+         with several series. Non-colour formatting is not copied;
+       - remaining unset colours on data visuals (background, border, title, subtitle,
          axes, gridlines, legend, data labels, cards, button slicers, table
          cells) get the measure for their role;
        - hard-coded hex colours on any visual, buttons and shapes included,
@@ -607,13 +614,43 @@ add_page_backgrounds() {
   return 0
 }
 
-# Bind every visual in the report to the Theme Colours measures.
-# Args: <report_dir> <colours_json>
+# Echo {"<visualType>": [style entry]}: the Theme Colours-bound colours of one
+# template visual per type (see style_entries in theme_colours.jq). Pages are
+# read in page order, the new-types page last, so a visual laid out by hand
+# wins over a raw copy. Args: <template_report_dir> <colours_json>
+template_styles() {
+  local template_report="$1" colours="$2" pages_dir="${1}/definition/pages" page_id page_json
+  local -a ordered=() last=()
+  while IFS= read -r page_id; do
+    page_json="${pages_dir}/${page_id}/page.json"
+    [[ -f "$page_json" ]] || continue
+    if [[ "$(jqr -r '.displayName' "$page_json")" == "$NEW_TYPES_PAGE" ]]; then last+=("${pages_dir}/${page_id}")
+    else ordered+=("${pages_dir}/${page_id}"); fi
+  done < <(jqr -r '.pageOrder[]?' "${pages_dir}/pages.json")
+  for page_id in "${ordered[@]}" "${last[@]}"; do
+    find "${page_id}/visuals" -name visual.json -print0 2>/dev/null | sort -z \
+      | xargs -0 -r -n1 jq -c --argjson colours "$colours" --argjson keep_literals false \
+          --arg mode styles -f "$THEME_JQ" \
+      || die "Failed to read the template's visual colours"
+  done | jqr -s 'reduce .[] as $v ({}; if .[$v.type] == null and ($v.entries | length) > 0 then .[$v.type] = $v.entries else . end)'
+}
+
+# Echo the measure names in a Theme Colours table as a JSON array.
+# Args: <theme_colours_tmdl>
+model_colour_measures() {
+  [[ -f "$1" ]] || { echo '[]'; return 0; }
+  tr -d '\r' <"$1" | sed -nE "s/^[[:space:]]*measure '([^']+)'.*/\1/p" | jq -Rn '[inputs]'
+}
+
+# Bind every visual in the report to the Theme Colours measures, copying the
+# template's colours for each visual type first.
+# Args: <report_dir> <colours_json> <keep_literals> <styles_json>
 sync_visuals() {
-  local report_dir="$1" colours="$2" keep_literals="$3" visual out
+  local report_dir="$1" colours="$2" keep_literals="$3" styles="${4:-}" visual out
+  [[ -n "$styles" ]] || styles='{}'
   while IFS= read -r -d '' visual; do
     out="$(jq --argjson colours "$colours" --argjson keep_literals "$keep_literals" \
-      -f "$THEME_JQ" "$visual")" || die "Failed to process ${visual}"
+      --argjson styles "$styles" -f "$THEME_JQ" "$visual")" || die "Failed to process ${visual}"
     printf '%s' "$out" | write_if_changed "$visual" json
   done < <(find "${report_dir}/definition/pages" -name visual.json -print0 2>/dev/null | sort -z)
 }
@@ -933,7 +970,12 @@ main() {
     fi
   fi
 
-  local pbir model_path model_dir processed=0
+  # Read after new types are added, so their copies count as template visuals.
+  local styles
+  styles="$(template_styles "$template_report" "$colours")" || die "Cannot read the template's visual colours"
+  log_info "Copying template colours for $(jq 'length' <<<"$styles") visual type(s): $(jqr -r 'keys | join(", ")' <<<"$styles")"
+
+  local pbir model_path model_dir processed=0 report_styles
   for report_dir in "${reports[@]}"; do
     name="$(basename "$report_dir" .Report)"
     # The template is the source of truth for colours and theme; it only
@@ -960,7 +1002,10 @@ main() {
     sync_theme "$report_dir" "$template_report"
     [[ "$add_background" == "true" ]] && add_page_backgrounds "$report_dir" "$background_tpl"
     [[ "$add_toggle" == "true" ]] && add_mode_buttons "$report_dir" "$slicer_tpl" "$dark_tpl" "$light_tpl"
-    sync_visuals "$report_dir" "$colours" "$keep_literals"
+    # Only colours whose measures this report's model has.
+    report_styles="$(jq -c --argjson have "$(model_colour_measures "${model_dir}/definition/tables/Theme Colours.tmdl")" \
+      'map_values(map(select((.measures - $have) == [])))' <<<"$styles")"
+    sync_visuals "$report_dir" "$colours" "$keep_literals" "$report_styles"
     processed=$((processed + 1))
   done
 
