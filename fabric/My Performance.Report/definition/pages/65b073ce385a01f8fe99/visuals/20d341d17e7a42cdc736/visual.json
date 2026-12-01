@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "20d341d17e7a42cdc736",
   "position": {
     "x": 528,
     "y": 336,
-    "width": 416,
-    "height": 312,
     "z": 240,
+    "height": 312,
+    "width": 416,
     "tabOrder": 240
   },
   "visual": {
@@ -74,10 +74,10 @@
                     "Measure": {
                       "Expression": {
                         "SourceRef": {
-                          "Entity": "KPI Measures"
+                          "Entity": "Theme Colours"
                         }
                       },
-                      "Property": "IB AHT Card Fill Colour"
+                      "Property": "Colour Card"
                     }
                   }
                 }
@@ -117,10 +117,10 @@
                     "Measure": {
                       "Expression": {
                         "SourceRef": {
-                          "Entity": "KPI Measures"
+                          "Entity": "Theme Colours"
                         }
                       },
-                      "Property": "IB AHT Card Border Colour"
+                      "Property": "Colour Card Border"
                     }
                   }
                 }
@@ -254,6 +254,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'IB AHT card background'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualLink": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

@@ -1,21 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "e329ba6208b3354be8bd",
   "position": {
     "x": 936,
     "y": 20,
-    "width": 264,
-    "height": 56,
     "z": 30,
+    "height": 56,
+    "width": 264,
     "tabOrder": 30
   },
   "visual": {
     "visualType": "advancedSlicerVisual",
-    "syncGroup": {
-      "groupName": "LobSync",
-      "fieldChanges": true,
-      "filterChanges": true
-    },
     "query": {
       "queryState": {
         "Values": {
@@ -47,13 +42,6 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
-                }
-              }
-            },
-            "strictSingleSelect": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
                 }
               }
             }
@@ -1620,6 +1608,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "LobSync",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

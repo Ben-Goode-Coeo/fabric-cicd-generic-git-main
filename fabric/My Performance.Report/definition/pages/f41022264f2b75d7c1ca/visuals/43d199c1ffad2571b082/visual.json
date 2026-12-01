@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "43d199c1ffad2571b082",
   "position": {
     "x": 1680,
@@ -67,7 +67,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'Light'"
+                                "Value": "'Dark'"
                               }
                             }
                           ]
@@ -797,7 +797,6 @@
       "filterChanges": true
     }
   },
-  "isHidden": true,
   "filterConfig": {
     "filters": [
       {
@@ -815,5 +814,6 @@
         "type": "Categorical"
       }
     ]
-  }
+  },
+  "isHidden": true
 }
