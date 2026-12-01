@@ -4,10 +4,10 @@
   "position": {
     "x": 10.426687354538402,
     "y": 741.78432893716058,
-    "z": 2,
+    "z": 3,
     "height": 328,
     "width": 781,
-    "tabOrder": 2
+    "tabOrder": 3
   },
   "visual": {
     "visualType": "cardVisual",
@@ -98,6 +98,28 @@
                         }
                       },
                       "Property": "Colour Text"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Theme Colours"
+                        }
+                      },
+                      "Property": "Colour Muted Text"
                     }
                   }
                 }

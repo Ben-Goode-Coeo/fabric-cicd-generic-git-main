@@ -6,7 +6,7 @@ model 'BT Theme'
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode","WebModelingEdit"]
 
 annotation PBI_QueryOrder = ["Dummy Data - Product","Dummy Data - Channel","Dummy Data - Region","Dummy Data - Date","Dummy Data - Measures","Display Mode","Theme Colours"]
 

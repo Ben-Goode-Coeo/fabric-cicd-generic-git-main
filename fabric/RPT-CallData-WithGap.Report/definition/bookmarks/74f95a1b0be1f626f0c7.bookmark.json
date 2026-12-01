@@ -3,95 +3,37 @@
   "displayName": "Dark Mode",
   "name": "74f95a1b0be1f626f0c7",
   "options": {
-    "targetVisualNames": [],
-    "suppressActiveSection": true,
-    "preserveNewVisualVisibility": true
+    "targetVisualNames": [
+      "bce0ded8464f19ffe654",
+      "9d80817dbe6d9d1f090d",
+      "a49a05664e70e0ac1965",
+      "aa2bcedafc7b562e51a0",
+      "799b5fae524e6867990b",
+      "07001d808d0a362f7de1",
+      "deff0b57683e9b139108"
+    ],
+    "suppressActiveSection": true
   },
   "explorationState": {
-    "version": "1.3",
+    "version": "1.0",
     "activeSection": "9de619a0ce4d90fbadc7",
     "sections": {
       "9de619a0ce4d90fbadc7": {
         "visualContainers": {
-          "5949b347a86f93c0ad11": {
+          "bce0ded8464f19ffe654": {
             "filters": {
               "byExpr": [
                 {
-                  "name": "fac2c57602f63a82a1d6",
-                  "type": "Advanced",
-                  "expression": {
-                    "Aggregation": {
-                      "Expression": {
-                        "Column": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Entity": "callsfromnotebook"
-                            }
-                          },
-                          "Property": "TimeOnCall_minutes"
-                        }
-                      },
-                      "Function": 1
-                    }
-                  },
-                  "howCreated": 0
-                }
-              ]
-            },
-            "singleVisual": {
-              "visualType": "cardVisual",
-              "objects": {}
-            }
-          },
-          "93ce9dd8ac5e3d581019": {
-            "filters": {
-              "byExpr": [
-                {
-                  "name": "7d8b211446c034555af8",
+                  "name": "85202d65005483ccbd87",
                   "type": "Categorical",
                   "expression": {
                     "Column": {
                       "Expression": {
                         "SourceRef": {
-                          "Entity": "callsfromnotebook"
+                          "Entity": "Display Mode"
                         }
                       },
-                      "Property": "Handler"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "3320222a35338402ad26",
-                  "type": "Advanced",
-                  "expression": {
-                    "Aggregation": {
-                      "Expression": {
-                        "Column": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Entity": "callsfromnotebook"
-                            }
-                          },
-                          "Property": "CallStarted"
-                        }
-                      },
-                      "Function": 5
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "5b14e4ac62d4800ebd8a",
-                  "type": "Advanced",
-                  "expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "callsfromnotebook"
-                        }
-                      },
-                      "Property": "TimeOnCall_minutes"
+                      "Property": "Mode"
                     }
                   },
                   "howCreated": 0
@@ -99,72 +41,74 @@
               ]
             },
             "singleVisual": {
-              "visualType": "barChart",
-              "objects": {},
-              "orderBy": [
-                {
-                  "Direction": 2,
-                  "Expression": {
-                    "Aggregation": {
-                      "Expression": {
-                        "Column": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Entity": "callsfromnotebook"
+              "visualType": "advancedSlicerVisual",
+              "objects": {
+                "merge": {
+                  "general": [
+                    {
+                      "properties": {
+                        "filter": {
+                          "filter": {
+                            "Version": 2,
+                            "From": [
+                              {
+                                "Name": "d",
+                                "Entity": "Display Mode",
+                                "Type": 0
+                              }
+                            ],
+                            "Where": [
+                              {
+                                "Condition": {
+                                  "In": {
+                                    "Expressions": [
+                                      {
+                                        "Column": {
+                                          "Expression": {
+                                            "SourceRef": {
+                                              "Source": "d"
+                                            }
+                                          },
+                                          "Property": "Mode"
+                                        }
+                                      }
+                                    ],
+                                    "Values": [
+                                      [
+                                        {
+                                          "Literal": {
+                                            "Value": "'Dark'"
+                                          }
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "selection": [
+                    {
+                      "properties": {
+                        "strictSingleSelect": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "true"
                             }
-                          },
-                          "Property": "CallStarted"
+                          }
                         }
-                      },
-                      "Function": 5
+                      }
                     }
-                  }
+                  ]
                 }
-              ],
-              "activeProjections": {
-                "Category": [
-                  {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "callsfromnotebook"
-                        }
-                      },
-                      "Property": "Handler"
-                    }
-                  }
-                ]
+              },
+              "display": {
+                "mode": "hidden"
               }
-            }
-          },
-          "9c18048bf13c4774b55a": {
-            "filters": {
-              "byExpr": [
-                {
-                  "name": "cb3e13e8a08e43a3a81d",
-                  "type": "Advanced",
-                  "expression": {
-                    "Aggregation": {
-                      "Expression": {
-                        "Column": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Entity": "callsfromnotebook"
-                            }
-                          },
-                          "Property": "Satisfaction"
-                        }
-                      },
-                      "Function": 1
-                    }
-                  },
-                  "howCreated": 0
-                }
-              ]
-            },
-            "singleVisual": {
-              "visualType": "cardVisual",
-              "objects": {}
             }
           },
           "9d80817dbe6d9d1f090d": {
@@ -176,82 +120,12 @@
               }
             }
           },
-          "b2a4441f77213046e391": {
-            "filters": {
-              "byExpr": [
-                {
-                  "name": "1d04008f3f88dd264554",
-                  "type": "Advanced",
-                  "expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "callsfromnotebook"
-                        }
-                      },
-                      "Property": "Satisfaction"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "65620cdf7271bcef16f1",
-                  "type": "Advanced",
-                  "expression": {
-                    "Aggregation": {
-                      "Expression": {
-                        "Column": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Entity": "callsfromnotebook"
-                            }
-                          },
-                          "Property": "CallStarted"
-                        }
-                      },
-                      "Function": 5
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "1c76506bbd8d3b23fc63",
-                  "type": "Categorical",
-                  "expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "callsfromnotebook"
-                        }
-                      },
-                      "Property": "Handler"
-                    }
-                  },
-                  "howCreated": 0
-                }
-              ]
-            },
+          "a49a05664e70e0ac1965": {
             "singleVisual": {
-              "visualType": "scatterChart",
+              "visualType": "actionButton",
               "objects": {},
-              "activeProjections": {
-                "X": [
-                  {
-                    "Aggregation": {
-                      "Expression": {
-                        "Column": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Entity": "callsfromnotebook"
-                            }
-                          },
-                          "Property": "CallStarted"
-                        }
-                      },
-                      "Function": 5
-                    }
-                  }
-                ]
+              "display": {
+                "mode": "hidden"
               }
             }
           },
@@ -262,23 +136,116 @@
             }
           }
         }
-      }
-    },
-    "objects": {
-      "merge": {
-        "outspacePane": [
-          {
-            "properties": {
-              "expanded": {
-                "expr": {
-                  "Literal": {
-                    "Value": "false"
-                  }
+      },
+      "bfef7e0526e773cd18ea": {
+        "visualContainers": {
+          "799b5fae524e6867990b": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "d4df8407cfa4d75740b8",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Display Mode"
+                        }
+                      },
+                      "Property": "Mode"
+                    }
+                  },
+                  "howCreated": 0
                 }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "advancedSlicerVisual",
+              "objects": {
+                "merge": {
+                  "general": [
+                    {
+                      "properties": {
+                        "filter": {
+                          "filter": {
+                            "Version": 2,
+                            "From": [
+                              {
+                                "Name": "d",
+                                "Entity": "Display Mode",
+                                "Type": 0
+                              }
+                            ],
+                            "Where": [
+                              {
+                                "Condition": {
+                                  "In": {
+                                    "Expressions": [
+                                      {
+                                        "Column": {
+                                          "Expression": {
+                                            "SourceRef": {
+                                              "Source": "d"
+                                            }
+                                          },
+                                          "Property": "Mode"
+                                        }
+                                      }
+                                    ],
+                                    "Values": [
+                                      [
+                                        {
+                                          "Literal": {
+                                            "Value": "'Dark'"
+                                          }
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "selection": [
+                    {
+                      "properties": {
+                        "strictSingleSelect": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "true"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "display": {
+                "mode": "hidden"
               }
             }
+          },
+          "07001d808d0a362f7de1": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "deff0b57683e9b139108": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
           }
-        ]
+        }
       }
     }
   }
