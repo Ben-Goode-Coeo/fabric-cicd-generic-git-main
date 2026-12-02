@@ -18,11 +18,12 @@ usage() {
 Create the target Fabric workspace if it does not already exist.
 
 Usage:
-  create_workspace.sh --env <name> [--admin <user-object-id>]
+  create_workspace.sh --env <name> [--admin <user-object-id>] [--azcli]
 
 Options:
   --env <name>   Environment to load from config/<name>.env (required).
   --admin <id>   Object ID of a user or group to add as workspace Admin.
+  --azcli        Force Azure CLI auth (az login) even if SPN credentials are set.
   -h, --help     Show this help.
 
 Configuration variables (from config/<name>.env or the environment):
@@ -37,6 +38,7 @@ main() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --env) env_name="${2:-}"; shift 2 ;;
+      --azcli) fabric::use_azcli; shift ;;
       --admin) admin_id="${2:-}"; shift 2 ;;
       -h|--help) usage; exit 0 ;;
       *) die "Unknown argument: $1" ;;

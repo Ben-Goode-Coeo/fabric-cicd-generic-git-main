@@ -16,19 +16,35 @@ __AUTH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${__AUTH_DIR}/log.sh"
 
 # Acquire a bearer token for the Fabric API.
-# Mode is auto-detected:
-#   - If FABRIC_CLIENT_SECRET is set: uses SPN client-credentials flow via curl.
-#   - Otherwise: uses `az account get-access-token` (requires prior `az login`).
+# Mode is chosen by FABRIC_AUTH_MODE (set by a script's --azcli flag, the
+# config file, or the environment):
+#   - azcli: always use `az account get-access-token` (requires prior `az login`),
+#            even if FABRIC_CLIENT_SECRET is set.
+#   - spn:   always use the SPN client-credentials flow.
+#   - auto (default / unset): SPN if FABRIC_CLIENT_SECRET is set, otherwise az cli.
 # Args: [resource] API to request a token for (default: the Fabric API).
 #   Pass https://analysis.windows.net/powerbi/api for the Power BI REST API.
 # Echoes the access token to stdout.
 fabric::get_token() {
   local resource="${1:-https://api.fabric.microsoft.com}"
-  if [[ -n "${FABRIC_CLIENT_SECRET:-}" ]]; then
-    __fabric_get_token_spn "$resource"
-  else
-    __fabric_get_token_azcli "$resource"
-  fi
+  case "${FABRIC_AUTH_MODE:-auto}" in
+    azcli) __fabric_get_token_azcli "$resource" ;;
+    spn)   __fabric_get_token_spn "$resource" ;;
+    auto)
+      if [[ -n "${FABRIC_CLIENT_SECRET:-}" ]]; then
+        __fabric_get_token_spn "$resource"
+      else
+        __fabric_get_token_azcli "$resource"
+      fi
+      ;;
+    *) die "Invalid FABRIC_AUTH_MODE '${FABRIC_AUTH_MODE}' (expected azcli, spn or auto)" ;;
+  esac
+}
+
+# Force Azure CLI auth for the rest of this run. Call from a script's
+# argument parser (e.g. for --azcli) before fabric::load_config.
+fabric::use_azcli() {
+  export FABRIC_AUTH_MODE=azcli
 }
 
 # Internal: SPN client-credentials token acquisition.
@@ -66,7 +82,7 @@ __fabric_get_token_spn() {
 
 # Internal: Azure CLI user-token acquisition.
 __fabric_get_token_azcli() {
-  log_info "Acquiring token via Azure CLI (FABRIC_CLIENT_SECRET is NOT set)"
+  log_info "Acquiring token via Azure CLI (FABRIC_AUTH_MODE=${FABRIC_AUTH_MODE:-auto})"
   command -v az >/dev/null 2>&1 || die "Azure CLI (az) is required for user-token auth but not found in PATH"
   : "${FABRIC_TENANT_ID:?FABRIC_TENANT_ID is required for az-cli auth}"
 

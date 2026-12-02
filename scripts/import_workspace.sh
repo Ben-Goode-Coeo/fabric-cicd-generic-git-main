@@ -25,6 +25,7 @@ Options:
   --allow-pairing-by-name   Pair items by display name and type when no logical
                             ID exists in the source (default: off).
   --dry-run                 Build and validate the payload without calling Fabric.
+  --azcli                   Force Azure CLI auth (az login) even if SPN credentials are set.
   -h, --help                Show this help.
 
 Configuration variables (from config/<name>.env or the environment):
@@ -69,6 +70,7 @@ main() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --env) env_name="${2:-}"; shift 2 ;;
+      --azcli) fabric::use_azcli; shift ;;
       --source) source_dir="${2:-}"; shift 2 ;;
       --allow-pairing-by-name) allow_pairing="true"; shift ;;
       --dry-run) dry_run="true"; shift ;;

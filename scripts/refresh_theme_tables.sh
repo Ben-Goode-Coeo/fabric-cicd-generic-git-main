@@ -34,6 +34,7 @@ Options:
   --env <name>        Environment to load from config/<name>.env (required).
   --source <dir>      Folder holding item definitions (default: fabric).
   --dry-run           List the models that would be refreshed, then exit.
+  --azcli             Force Azure CLI auth (az login) even if SPN credentials are set.
   -h, --help          Show this help.
 
 The identity needs Contributor (or higher) on the workspace, and the tenant
@@ -108,6 +109,7 @@ main() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --env) env_name="${2:-}"; shift 2 ;;
+      --azcli) fabric::use_azcli; shift ;;
       --source) source_dir="${2:-}"; shift 2 ;;
       --dry-run) dry_run="true"; shift ;;
       -h|--help) usage; exit 0 ;;

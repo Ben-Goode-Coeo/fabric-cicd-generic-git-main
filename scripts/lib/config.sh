@@ -56,9 +56,9 @@ fabric::load_config() {
   : "${FABRIC_TENANT_ID:?FABRIC_TENANT_ID is required (set it in config/${env_name}.env or the environment)}"
   : "${FABRIC_WORKSPACE_NAME:?FABRIC_WORKSPACE_NAME is required}"
 
-  # If the config explicitly requests Azure CLI auth, clear any inherited SPN vars
-  # so auth.sh routes to az-cli mode even when the parent shell has SPN creds.
-  if [[ -f "$config_file" ]] && grep -Eq '^(export[[:space:]]+)?FABRIC_AUTH_MODE=azcli($|[[:space:]]|#)' "$config_file"; then
+  # If Azure CLI auth is requested (--azcli flag, config file or environment),
+  # clear any inherited SPN vars so they are not validated or used.
+  if [[ "${FABRIC_AUTH_MODE:-}" == "azcli" ]]; then
     unset FABRIC_CLIENT_SECRET 2>/dev/null || true
     unset FABRIC_CLIENT_ID 2>/dev/null || true
   fi
