@@ -31,6 +31,8 @@ fabric::load_config() {
     # Only set variables that are not already present in the environment.
     local line key value
     while IFS= read -r line || [[ -n "$line" ]]; do
+      # Drop a trailing CR in case the file was saved with CRLF line endings.
+      line="${line%$'\r'}"
       # Skip comments and blank lines.
       [[ "$line" =~ ^[[:space:]]*# ]] && continue
       [[ "$line" =~ ^[[:space:]]*$ ]] && continue
@@ -51,6 +53,17 @@ fabric::load_config() {
   else
     log_debug "No config file at ${config_file}; relying on environment variables"
   fi
+
+  # Strip stray carriage returns from every FABRIC_* variable, including ones
+  # inherited from the environment. On Windows, values captured from tools such
+  # as `az ... -o tsv` in Git Bash often end in CR, which silently breaks IDs.
+  local var
+  for var in $(compgen -v FABRIC_); do
+    if [[ "${!var}" == *$'\r'* ]]; then
+      log_debug "Stripping carriage return from ${var}"
+      export "${var}=${!var//$'\r'/}"
+    fi
+  done
 
   # Validate the variables every script needs.
   : "${FABRIC_TENANT_ID:?FABRIC_TENANT_ID is required (set it in config/${env_name}.env or the environment)}"

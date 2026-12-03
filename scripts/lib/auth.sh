@@ -89,13 +89,19 @@ __fabric_get_token_azcli() {
   local resource="$1"
   log_debug "Requesting token via Azure CLI for resource ${resource}"
 
-  local token
-  token="$(az account get-access-token \
+  local token err_file az_err
+  err_file="$(mktemp)"
+  if ! token="$(az account get-access-token \
     --resource "${resource}" \
     --tenant "${FABRIC_TENANT_ID}" \
     --query "accessToken" \
-    -o tsv 2>/dev/null | tr -d '\r')" \
-    || die "Failed to acquire token via Azure CLI. Run 'az login --tenant ${FABRIC_TENANT_ID}' first."
+    -o tsv 2>"$err_file" | tr -d '\r')"; then
+    az_err="$(tr -d '\r' <"$err_file")"
+    rm -f "$err_file"
+    die "Failed to acquire token via Azure CLI: ${az_err:-no error output}
+Run 'az login --tenant ${FABRIC_TENANT_ID}' first if you are not logged in."
+  fi
+  rm -f "$err_file"
 
   if [[ -z "$token" ]]; then
     die "az account get-access-token returned an empty token. Run 'az login --tenant ${FABRIC_TENANT_ID}' first."
