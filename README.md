@@ -277,10 +277,10 @@ For each report other than the template, the script:
 
 1. Copies the `Theme Colours` and `Display Mode` tables from the template semantic model into the report's semantic model, if they're missing, and adds their `ref table` lines to `model.tmdl`. It leaves out measures that depend on measures that exist only in the template model, such as `Colour Variance`. If the model already has a `Theme Colours` table, the script gives its colour measures the template's light and dark values and adds any colour measures it's missing.
 2. Copies the template's custom theme file into the report and registers it in `report.json`, if the report has no custom theme.
-3. Replaces the Light/Dark selector with the Light/Dark buttons copied from the template (or from the report named by `--buttons-from`), on every page except tooltip pages:
-   - The `Display Mode` slicer stays on the page, because the colour measures read it, but it's hidden. A page without one gets a hidden copy.
-   - A **Dark** button, shown in light mode, and a **Light** button, shown in dark mode, are stacked where the slicer was. If the page had no slicer, they go top-right.
-   - **Light Mode** and **Dark Mode** bookmarks are written. Each one sets the slicer on every page and swaps which button is visible. They touch only those visuals, so other slicer selections are kept.
+3. Adds the Light/Dark toggle:
+   - A report-level filter on `'Display Mode'[Mode]`, hidden in the filter pane, holds the mode. The colour measures read it, and because it's report-level it applies to every page, tooltip and drill-through pages included. It starts at `Light`. `Display Mode` slicers, which held the mode in earlier versions, are removed.
+   - A **Dark** button, shown in light mode, and a **Light** button, shown in dark mode, copied from the template (or from the report named by `--buttons-from`), are stacked on every page except tooltip pages. They go where the old slicer was, or top-right.
+   - **Light Mode** and **Dark Mode** bookmarks are written. Each one sets the report filter and swaps which button is visible on every page.
 
    The template report gets this step too, and nothing else. Pass `--no-toggle` to skip it.
 4. Adds a page background that follows the mode. A page's own background colour can't be bound to a measure, so the script copies the template's full-page shape filled with `Colour Background` onto every page that isn't already covered by a visible shape or image (tooltip pages excepted). The shape goes on the bottom layer; if a visual is already there, every visual on the page moves up one layer to make room. Pass `--no-background` to skip this step.
@@ -304,7 +304,7 @@ The script doesn't change colours that already have another source: a measure, r
 scripts/refresh_theme_tables.sh --env <name> [--source <dir>] [--dry-run]
 ```
 
-Bulk import deploys a semantic model's definition but not its data. Until the `Display Mode` table is refreshed it has no rows, so the Mode toggle shows no Light/Dark buttons. CI runs this script after each import to fix that.
+Bulk import deploys a semantic model's definition but not its data. Until the `Display Mode` table is refreshed it has no rows, so the mode filter matches nothing and reports stay in light mode whichever button is pressed. CI runs this script after each import to fix that.
 
 The script finds every local semantic model with a `Display Mode` table and matches it to the deployed model by display name. It then starts an enhanced refresh of only the `Display Mode` and `Theme Colours` tables, so the model's other data isn't reloaded, and waits for each refresh to finish. It uses the Power BI REST API with the same identity as the other scripts. That identity needs Contributor (or higher) on the workspace, and the tenant must allow service principals to use Power BI APIs. `--dry-run` lists the models it would refresh, without signing in.
 

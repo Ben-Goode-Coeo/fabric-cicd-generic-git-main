@@ -36,14 +36,16 @@ Then, for each report (other than the template) the script:
      are added.
   2. Copies the template's custom theme (fonts, palette) into the report,
      if the report has no custom theme.
-  3. Replaces the Light/Dark selector with the Light/Dark buttons copied from
-     the --buttons-from report, on every page (tooltip pages excepted):
-       - the 'Display Mode' slicer stays (the colour measures read it) but is
-         hidden; pages without one get a hidden copy;
+  3. Adds the Light/Dark toggle:
+       - a report-level filter on 'Display Mode'[Mode], hidden in the filter
+         pane, holds the mode for every page (the colour measures read it);
+         'Display Mode' slicers, which held it before, are removed;
        - a "Dark" button (shown in light mode) and a "Light" button (shown in
-         dark mode) are stacked where the slicer was, or top-right;
+         dark mode), copied from the --buttons-from report, are stacked on
+         every page (tooltip pages excepted), where the old slicer was or
+         top-right;
        - "Light Mode" and "Dark Mode" bookmarks are written so that each sets
-         the slicer on every page and swaps which button is visible.
+         the report filter and swaps which button is visible.
      The template report gets this step too, and nothing else.
   4. Covers every page (tooltip pages excepted) that is not already covered
      by a visible shape or image with a copy of the template's background
@@ -84,9 +86,9 @@ Options:
   --report <name>     Only process this report (repeatable). Default: all.
   --keep-literals     Do not replace hard-coded hex colours.
   --buttons-from <name>
-                      Report to copy the Light/Dark buttons and the hidden
-                      Display Mode slicer from; it must have "Light Mode" and
-                      "Dark Mode" bookmarks (default: the template).
+                      Report to copy the Light/Dark buttons from; it must
+                      have "Light Mode" and "Dark Mode" bookmarks (default:
+                      the template).
   --no-toggle         Do not add the Light/Dark buttons to pages.
   --no-background     Do not add the background shape to pages.
   --no-new-types      Do not add visual types the template lacks to it.
@@ -299,10 +301,11 @@ sync_theme() {
 new_id() { od -An -tx1 -N10 /dev/urandom | tr -d ' \n'; }
 
 # --- Light/Dark mode buttons -------------------------------------------------
-# The mode is chosen with two stacked buttons per page: "Dark" (shown in light
-# mode) and "Light" (shown in dark mode). Each fires a bookmark that sets the
-# page's 'Display Mode' slicer, which stays on the page but hidden because
-# [Display Mode Selected] reads it, and swaps which button is visible.
+# The mode is held by a report-level filter on 'Display Mode'[Mode], hidden in
+# the filter pane, which [Display Mode Selected] reads on every page (tooltip
+# and drill-through pages included). It is chosen with two stacked buttons per
+# page: "Dark" (shown in light mode) and "Light" (shown in dark mode). Each
+# fires a bookmark that sets the filter and swaps which button is visible.
 
 # jq, minus the CRLF line endings it emits on Windows.
 jqr() { jq "$@" | tr -d '\r'; }
@@ -310,7 +313,50 @@ jqr() { jq "$@" | tr -d '\r'; }
 LIGHT_BOOKMARK="Light Mode"
 DARK_BOOKMARK="Dark Mode"
 
-# jq: true for a slicer on 'Display Mode'[Mode].
+# Delete a file or folder, counting it as a change (the caller logs it).
+# Args: <path>
+remove_path() {
+  local target="$1"
+  [[ -e "$target" ]] || return 0
+  echo "$target" >>"$PENDING_FILE"
+  [[ "$CHECK" == "true" ]] || rm -rf "$target"
+}
+
+# jq: true for a filter (report.json filterConfig entry) on 'Display Mode'[Mode].
+MODE_FILTER_JQ='.field.Column.Expression.SourceRef.Entity == "Display Mode" and .field.Column.Property == "Mode"'
+
+# jq: def mode_filter($mode): the filter condition 'Display Mode'[Mode] = $mode.
+MODE_CONDITION_JQ='def mode_filter($mode): {
+    Version: 2,
+    From: [{Name: "d", Entity: "Display Mode", Type: 0}],
+    Where: [{Condition: {In: {
+      Expressions: [{Column: {Expression: {SourceRef: {Source: "d"}}, Property: "Mode"}}],
+      Values: [[{Literal: {Value: "'"'"'\($mode)'"'"'"}}]]}}}]};'
+
+# Ensure report.json has a report-level filter on 'Display Mode'[Mode], hidden
+# in view mode and saved as Light, the mode every report opens in (the saved
+# button visibility in add_mode_buttons matches). Echoes its name.
+# Args: <report_dir>
+ensure_mode_filter() {
+  local report_json="${1}/definition/report.json" name
+  name="$(jqr -r "[.filterConfig.filters[]? | select(${MODE_FILTER_JQ}) | .name][0] // empty" "$report_json")"
+  name="${name:-$(new_id)}"
+  jq --arg name "$name" "${MODE_CONDITION_JQ}"'
+    .filterConfig.filters = (.filterConfig.filters // [])
+    | if any(.filterConfig.filters[]; .name == $name) then . else
+        .filterConfig.filters += [{
+          name: $name,
+          field: {Column: {Expression: {SourceRef: {Entity: "Display Mode"}}, Property: "Mode"}},
+          type: "Categorical",
+          howCreated: "User"}] end
+    | .filterConfig.filters |= map(if .name == $name then
+        .isHiddenInViewMode = true | .filter = mode_filter("Light") else . end)
+  ' "$report_json" | write_if_changed "$report_json" json
+  echo "$name"
+}
+
+# jq: true for a slicer on 'Display Mode'[Mode] (the old way of holding the
+# mode; such slicers are removed).
 MODE_SLICER_JQ='((.visual.visualType // "") | test("slicer"; "i"))
   and ([.visual.query.queryState[]?.projections[]?.field.Column
         | select(.Expression.SourceRef.Entity == "Display Mode" and .Property == "Mode")] | length > 0)'
@@ -337,76 +383,64 @@ find_visual() {
   return 1
 }
 
-# Echo "<slicer>\t<dark button>\t<light button>" visual.json paths from the
-# report the buttons are copied from.
+# Echo "<dark button>\t<light button>" visual.json paths from the report the
+# buttons are copied from.
 find_mode_templates() {
-  local src="$1" dark_bm light_bm slicer dark light
+  local src="$1" dark_bm light_bm dark light
   dark_bm="$(find_bookmark_id "$src" "$DARK_BOOKMARK")"
   light_bm="$(find_bookmark_id "$src" "$LIGHT_BOOKMARK")"
   [[ -n "$dark_bm" && -n "$light_bm" ]] \
     || { log_warn "'$(basename "$src" .Report)' has no '${DARK_BOOKMARK}'/'${LIGHT_BOOKMARK}' bookmarks"; return 1; }
-  slicer="$(find_visual "$src" "$MODE_SLICER_JQ")" \
-    || { log_warn "'$(basename "$src" .Report)' has no 'Display Mode' slicer"; return 1; }
   dark="$(find_visual "$src" "(${BUTTON_LINK_JQ}) == \$bm" "$dark_bm")" \
     || { log_warn "'$(basename "$src" .Report)' has no button linked to '${DARK_BOOKMARK}'"; return 1; }
   light="$(find_visual "$src" "(${BUTTON_LINK_JQ}) == \$bm" "$light_bm")" \
     || { log_warn "'$(basename "$src" .Report)' has no button linked to '${LIGHT_BOOKMARK}'"; return 1; }
-  printf '%s\t%s\t%s\n' "$slicer" "$dark" "$light"
+  printf '%s\t%s\n' "$dark" "$light"
 }
 
-# Write the Light Mode / Dark Mode bookmark for the pages in <pages_json>
-# ([{page, slicers: [{name, filter}], dark: [names], light: [names]}]).
-# Args: <report_dir> <bookmark_id> <display_name> <mode:Light|Dark> <pages_json>
+# Write the Light Mode / Dark Mode bookmark: it sets the report-level mode
+# filter <filter_name> to <mode> and shows/hides the buttons in <pages_json>
+# ([{page, dark: [names], light: [names]}]).
+# Args: <report_dir> <bookmark_id> <display_name> <mode:Light|Dark> <filter_name> <pages_json>
 write_mode_bookmark() {
-  local report_dir="$1" id="$2" display_name="$3" mode="$4" pages="$5"
-  jq --arg id "$id" --arg dn "$display_name" --arg mode "$mode" '
+  local report_dir="$1" id="$2" display_name="$3" mode="$4" filter_name="$5" pages="$6"
+  jq --arg id "$id" --arg dn "$display_name" --arg mode "$mode" --arg fname "$filter_name" "${MODE_CONDITION_JQ}"'
     . as $pages |
     def col: {Column: {Expression: {SourceRef: {Entity: "Display Mode"}}, Property: "Mode"}};
-    def hidden: {display: {mode: "hidden"}};
-    def button($hide): {singleVisual: ({visualType: "actionButton", objects: {}} + (if $hide then hidden else {} end))};
-    def slicer:
-      (if .filter then {filters: {byExpr: [{name: .filter, type: "Categorical", expression: col, howCreated: 0}]}} else {} end)
-      + {singleVisual: ({
-          visualType: "advancedSlicerVisual",
-          objects: {merge: {
-            general: [{properties: {filter: {filter: {
-              Version: 2,
-              From: [{Name: "d", Entity: "Display Mode", Type: 0}],
-              Where: [{Condition: {In: {
-                Expressions: [{Column: {Expression: {SourceRef: {Source: "d"}}, Property: "Mode"}}],
-                Values: [[{Literal: {Value: "'"'"'\($mode)'"'"'"}}]]}}}]}}}}],
-            selection: [{properties: {strictSingleSelect: {expr: {Literal: {Value: "true"}}}}}]}}
-        } + hidden)};
+    def button($hide): {singleVisual: ({visualType: "actionButton", objects: {}}
+      + (if $hide then {display: {mode: "hidden"}} else {} end))};
     {
       "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
       displayName: $dn,
       name: $id,
       options: {
-        targetVisualNames: [$pages[] | (.slicers[].name), .dark[], .light[]],
+        targetVisualNames: [$pages[] | .dark[], .light[]],
         suppressActiveSection: true
       },
       explorationState: {
         version: "1.3",
         activeSection: $pages[0].page,
+        filters: {byExpr: [{name: $fname, type: "Categorical", filter: mode_filter($mode), expression: col, howCreated: 1}]},
         sections: ($pages | map({key: .page, value: {visualContainers: (
-          [(.slicers[] | {key: .name, value: slicer}),
-           (.dark[] | {key: ., value: button($mode == "Dark")}),
+          [(.dark[] | {key: ., value: button($mode == "Dark")}),
            (.light[] | {key: ., value: button($mode == "Light")})] | from_entries)}}) | from_entries)
       }
     }' <<<"$pages" | write_if_changed "${report_dir}/definition/bookmarks/${id}.bookmark.json" json
 }
 
-# Replace the Light/Dark selector with the Light/Dark buttons on every page
-# (tooltip pages excepted): hide the Display Mode slicer, adding one where the
-# page has none, add the two buttons where missing, and (re)write the two
-# bookmarks so they cover every page.
-# Args: <report_dir> <slicer_tpl> <dark_tpl> <light_tpl>
+# Give the report the Light/Dark toggle: a hidden report-level filter on
+# 'Display Mode'[Mode], the two buttons on every page (tooltip pages excepted)
+# where missing, and the two bookmarks, (re)written to cover every page.
+# 'Display Mode' slicers, which held the mode before, are removed.
+# Args: <report_dir> <dark_tpl> <light_tpl>
 add_mode_buttons() {
-  local report_dir="$1" slicer_tpl="$2" dark_tpl="$3" light_tpl="$4"
+  local report_dir="$1" dark_tpl="$2" light_tpl="$3"
   local verb="Added"; [[ "$CHECK" == "true" ]] && verb="Would add"
-  local dark_bm light_bm
+  local removed_verb="Removed"; [[ "$CHECK" == "true" ]] && removed_verb="Would remove"
+  local dark_bm light_bm mode_filter
   dark_bm="$(find_bookmark_id "$report_dir" "$DARK_BOOKMARK")"; dark_bm="${dark_bm:-$(new_id)}"
   light_bm="$(find_bookmark_id "$report_dir" "$LIGHT_BOOKMARK")"; light_bm="${light_bm:-$(new_id)}"
+  mode_filter="$(ensure_mode_filter "$report_dir")"
 
   local bw bh
   bw="$(jqr '.position.width' "$dark_tpl")"
@@ -435,13 +469,12 @@ add_mode_buttons() {
     page_name="$(jqr -r '.displayName' "$page_json" | tr -d '\r')"
     visuals_dir="${page_dir}/visuals"
 
-    # One line per visual: {name, file, kind, pos, hidden, filter, z}.
+    # One line per visual: {name, file, kind, pos}.
     mkdir -p "$visuals_dir"
     summary="$(find "$visuals_dir" -name visual.json -print0 | sort -z \
       | xargs -0 -r jq -c --arg dbm "$dark_bm" --arg lbm "$light_bm" "
           (${BUTTON_LINK_JQ}) as \$link
-          | {name, file: input_filename, pos: .position, hidden: (.isHidden // false),
-             filter: .filterConfig.filters[0].name,
+          | {name, file: input_filename, pos: .position,
              kind: (if (${MODE_SLICER_JQ}) then \"slicer\"
                     elif \$link == \$dbm then \"dark\" elif \$link == \$lbm then \"light\" else null end)}" \
       | tr -d '\r' | jq -s '.')"
@@ -460,36 +493,31 @@ add_mode_buttons() {
           | {x: (.x + .width - $bw), y: (.y + ((.height - $bh) / 2))})
       // {x: ($pw - $bw - 32), y: 32}' <<<"$summary")"
 
-    # 1. The slicer: hide it, or add a hidden one.
-    local slicer_count file
-    slicer_count="$(jqr 'map(select(.kind == "slicer")) | length' <<<"$summary")"
-    if [[ "$slicer_count" -eq 0 ]]; then
-      local sid fid
-      sid="$(new_id)"; z=$((z + 1))
-      # The slicer only gets a filter (which the bookmarks name) if the copied one has one.
-      fid=""; jq -e '.filterConfig.filters | length > 0' "$slicer_tpl" >/dev/null && fid="$(new_id)"
-      jq --arg id "$sid" --arg fid "$fid" --argjson z "$z" --argjson pw "$pw" '
-        .name = $id
-        | .position.x = ($pw - .position.width - 32) | .position.y = 32
-        | .position.z = $z | .position.tabOrder = $z
-        | .isHidden = true
-        | del(.parentGroupName)
-        | if .filterConfig.filters then .filterConfig.filters |= map(.name = $fid) else . end
-      ' "$slicer_tpl" | write_if_changed "${visuals_dir}/${sid}/visual.json" json
-      summary="$(jqr -c --arg id "$sid" --arg fid "$fid" \
-        '. + [{name: $id, kind: "slicer", filter: (if $fid == "" then null else $fid end)}]' <<<"$summary")"
-      log_info "  ${verb} hidden Display Mode slicer to page '${page_name}'"
-    else
-      while IFS= read -r file; do
-        jq '.isHidden = true' "$file" | write_if_changed "$file" json
-      done < <(jqr -r '.[] | select(.kind == "slicer" and (.hidden | not)) | .file' <<<"$summary")
+    # 1. Remove 'Display Mode' slicers: the report-level filter holds the mode.
+    local file removed
+    removed="$(jqr -c '[.[] | select(.kind == "slicer") | .name]' <<<"$summary")"
+    while IFS= read -r file; do
+      remove_path "$(dirname "$file")"
+      log_info "  ${removed_verb} the Display Mode slicer from page '${page_name}' (the report filter holds the mode)"
+    done < <(jqr -r '.[] | select(.kind == "slicer") | .file' <<<"$summary")
+    if [[ "$removed" != "[]" ]]; then
+      summary="$(jqr -c 'map(select(.kind != "slicer"))' <<<"$summary")"
+      # Drop any interactions that name a removed slicer.
+      if jq -e '.visualInteractions' "$page_json" >/dev/null; then
+        jq --argjson r "$removed" '.visualInteractions |= map(select((.source | IN($r[])) or (.target | IN($r[])) | not))' \
+          "$page_json" | write_if_changed "$page_json" json
+      fi
     fi
 
-    # 2. The buttons. "Dark" is visible by default (Light is the default
-    # mode); "Light" starts hidden.
+    # 2. The buttons. Reports open in Light mode, so "Dark" is visible and
+    # "Light" hidden; existing buttons saved the other way round are fixed.
     local kind tpl bm id
     for kind in dark light; do
       if [[ "$(jqr --arg k "$kind" 'map(select(.kind == $k)) | length' <<<"$summary")" -gt 0 ]]; then
+        while IFS= read -r file; do
+          jq --arg kind "$kind" 'if $kind == "light" then .isHidden = true else del(.isHidden) end' "$file" \
+            | write_if_changed "$file" json
+        done < <(jqr -r --arg k "$kind" '.[] | select(.kind == $k) | .file' <<<"$summary")
         continue
       fi
       if [[ "$kind" == "dark" ]]; then tpl="$dark_tpl"; bm="$dark_bm"; else tpl="$light_tpl"; bm="$light_bm"; fi
@@ -510,16 +538,15 @@ add_mode_buttons() {
     all_pages="$(printf '%s\n%s\n' "$all_pages" "$summary" | jqr -sc --arg page "$page_id" '
       .[1] as $s | .[0] + [{
         page: $page,
-        slicers: [$s[] | select(.kind == "slicer") | {name, filter}],
-        dark: [$s[] | select(.kind == "dark") | .name],
+        dark:[$s[] | select(.kind == "dark") | .name],
         light: [$s[] | select(.kind == "light") | .name]}]')"
   done
 
   [[ "$(jqr 'length' <<<"$all_pages")" -gt 0 ]] || return 0
 
   # 3. The bookmarks, and their entries in bookmarks.json.
-  write_mode_bookmark "$report_dir" "$light_bm" "$LIGHT_BOOKMARK" "Light" "$all_pages"
-  write_mode_bookmark "$report_dir" "$dark_bm" "$DARK_BOOKMARK" "Dark" "$all_pages"
+  write_mode_bookmark "$report_dir" "$light_bm" "$LIGHT_BOOKMARK" "Light" "$mode_filter" "$all_pages"
+  write_mode_bookmark "$report_dir" "$dark_bm" "$DARK_BOOKMARK" "Dark" "$mode_filter" "$all_pages"
   local meta="${report_dir}/definition/bookmarks/bookmarks.json"
   { if [[ -f "$meta" ]]; then cat "$meta"; else
       echo '{"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json", "items": []}'
@@ -675,10 +702,11 @@ new_guid() {
     | sed -E 's/^(.{12}).(.{3}).(.{3})(.{12})$/\14\2a\3\4/; s/^(.{8})(.{4})(.{4})(.{4})(.{12})$/\1-\2-\3-\4-\5/'
 }
 
-# Echo the visual types used in <report_dir>, one per line.
+# Echo the visual types used in <report_dir>, one per line. Old 'Display Mode'
+# slicers do not count: step 3 removes them.
 report_visual_types() {
   find "${1}/definition/pages" -name visual.json -print0 2>/dev/null \
-    | xargs -0 -r jq -r '.visual.visualType // empty' | tr -d '\r' | sort -u
+    | xargs -0 -r jq -r "select((${MODE_SLICER_JQ}) | not) | .visual.visualType // empty" | tr -d '\r' | sort -u
 }
 
 # Echo the report's semantic model folder; fails for a report this script
@@ -842,9 +870,10 @@ add_new_visual_types() {
     name="$(basename "$report_dir" .Report)"
     report_model_dir "$report_dir" >/dev/null || continue
     instances="$(printf '%s\n' "$instances"; find "${report_dir}/definition/pages" -name visual.json -print0 2>/dev/null | sort -z \
-      | xargs -0 -r jq -c --arg r "$name" --argjson known "$known" --argjson skip "$UNTHEMED_TYPES_JQ" '
-          select(.visual.visualType != null and (.visual.visualType as $t | ($known + $skip) | index($t) | not))
-          | {report: $r, type: .visual.visualType, file: input_filename}')"
+      | xargs -0 -r jq -c --arg r "$name" --argjson known "$known" --argjson skip "$UNTHEMED_TYPES_JQ" "
+          select(.visual.visualType != null and (.visual.visualType as \$t | (\$known + \$skip) | index(\$t) | not)
+                 and ((${MODE_SLICER_JQ}) | not))
+          | {report: \$r, type: .visual.visualType, file: input_filename}")"
     instances="$(jqr -sc '.[0] + .[1:]' <<<"$instances")"
   done
 
@@ -919,14 +948,14 @@ main() {
   [[ "$(jq 'length' <<<"$colours")" -gt 0 ]] || die "No colour measures found in ${template_tmdl}"
   log_info "Loaded $(jq 'length' <<<"$colours") colour measures from '${template}'"
 
-  local mode_tpls="" slicer_tpl="" dark_tpl="" light_tpl=""
+  local mode_tpls="" dark_tpl="" light_tpl=""
   if [[ "$add_toggle" == "true" ]]; then
     buttons_from="${buttons_from:-$template}"
     local buttons_report="${source_dir}/${buttons_from}.Report"
     [[ -d "$buttons_report" ]] || die "Report to copy the Light/Dark buttons from not found: ${buttons_report}"
     mode_tpls="$(find_mode_templates "$buttons_report")" \
       || die "Cannot copy the Light/Dark buttons from '${buttons_from}'"
-    IFS=$'\t' read -r slicer_tpl dark_tpl light_tpl <<<"$mode_tpls"
+    IFS=$'\t' read -r dark_tpl light_tpl <<<"$mode_tpls"
     log_info "Copying the Light/Dark buttons from '${buttons_from}'"
   fi
 
@@ -965,7 +994,7 @@ main() {
       # The template gets its Light/Dark buttons in the loop below, unless
       # --report leaves it out.
       if [[ "$add_toggle" == "true" ]] && ! printf '%s\n' "${reports[@]}" | grep -Fxq "$template_report"; then
-        add_mode_buttons "$template_report" "$slicer_tpl" "$dark_tpl" "$light_tpl"
+        add_mode_buttons "$template_report" "$dark_tpl" "$light_tpl"
       fi
     fi
   fi
@@ -983,7 +1012,7 @@ main() {
     if [[ "$name" == "$template" ]]; then
       if [[ "$add_toggle" == "true" ]]; then
         log_info "Report '${name}' (template: Light/Dark buttons only)"
-        add_mode_buttons "$report_dir" "$slicer_tpl" "$dark_tpl" "$light_tpl"
+        add_mode_buttons "$report_dir" "$dark_tpl" "$light_tpl"
       fi
       continue
     fi
@@ -1001,7 +1030,7 @@ main() {
     sync_model "$model_dir" "$template_model" || continue
     sync_theme "$report_dir" "$template_report"
     [[ "$add_background" == "true" ]] && add_page_backgrounds "$report_dir" "$background_tpl"
-    [[ "$add_toggle" == "true" ]] && add_mode_buttons "$report_dir" "$slicer_tpl" "$dark_tpl" "$light_tpl"
+    [[ "$add_toggle" == "true" ]] && add_mode_buttons "$report_dir" "$dark_tpl" "$light_tpl"
     # Only colours whose measures this report's model has.
     report_styles="$(jq -c --argjson have "$(model_colour_measures "${model_dir}/definition/tables/Theme Colours.tmdl")" \
       'map_values(map(select((.measures - $have) == [])))' <<<"$styles")"
