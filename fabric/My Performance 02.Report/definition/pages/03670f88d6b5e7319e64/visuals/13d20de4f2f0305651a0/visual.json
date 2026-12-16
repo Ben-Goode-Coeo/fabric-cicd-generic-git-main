@@ -1,0 +1,99 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "13d20de4f2f0305651a0",
+  "position": {
+    "x": 550.77306733167086,
+    "y": 860.498753117207,
+    "z": 62001,
+    "height": 43.092269326683294,
+    "width": 368.9775561097257,
+    "tabOrder": 63001
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": {
+                      "propertyIdentifier": {
+                        "objectName": "values",
+                        "propertyName": "expr"
+                      },
+                      "selector": {
+                        "id": "Dialler Answered"
+                      }
+                    },
+                    "textStyle": {
+                      "fontFamily": "Verdana",
+                      "fontSize": "12pt",
+                      "color": "#d1d0e0"
+                    }
+                  },
+                  {
+                    "value": " Dialler Calls handled",
+                    "textStyle": {
+                      "fontFamily": "Verdana",
+                      "fontSize": "12pt",
+                      "color": "#d1d0e0"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "expr": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Dialler Volume"
+                },
+                "Annotations": {
+                  "NaturalLanguage": {
+                    "version": 1,
+                    "kind": "NaturalLanguage",
+                    "annotation": {
+                      "name": "Dialler Answered"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "Dialler Answered"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

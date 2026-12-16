@@ -95,6 +95,16 @@ table 'Theme Colours'
 		displayFolder: Colours
 		lineageTag: 3a71091d-46c6-4abd-a1ab-26e009b97706
 
+	/// Hex colour for lineStyles.markerColor on lineChart visuals in the selected display mode. Added by apply_theme_colours.sh from 'My Performance 02'. Dark value: guessed: same hue, lightness mirrored.
+	measure 'Colour Line Chart Line Styles Marker Color' = IF ( [Display Mode Selected] = "Dark", "#4E00C2", "#8B3DFF" )
+		displayFolder: Colours\lineChart
+		lineageTag: abde8130-dc29-45a0-a012-e74211ba9e7e
+
+	/// Hex colour for lineStyles.strokeColor on lineChart visuals in the selected display mode. Added by apply_theme_colours.sh from 'My Performance 02'. Dark value: guessed: same hue, lightness mirrored.
+	measure 'Colour Line Chart Line Styles Stroke Color' = IF ( [Display Mode Selected] = "Dark", "#4E00C2", "#8B3DFF" )
+		displayFolder: Colours\lineChart
+		lineageTag: fa6b2a7f-fe92-45a4-b766-6e66ac87579f
+
 	column Placeholder
 		dataType: string
 		isHidden

@@ -38,30 +38,25 @@ EOF
 # Echoes the request JSON.
 build_request_body() {
   local source_dir="$1" allow_pairing="$2"
-  local parts_file file rel
-  parts_file="$(mktemp)"
-  printf '[]' > "$parts_file"
+  local file
 
+  # Stream one "<path>TAB<base64>" record per file into a single jq process.
+  # Records start with \001 so the line wraps base64 adds can be stripped in bulk.
   while IFS= read -r -d '' file; do
-    # No leading slash here: Git Bash would rewrite "/x" into "C:/Program Files/Git/x"
-    # when passing it to a Windows-native jq. The slash is added inside jq instead.
-    rel="${file#"${source_dir}/"}"
-    local payload_file
-    payload_file="$(mktemp)"
-    base64 < "$file" | tr -d '\n' > "$payload_file"
-    jq -c \
-      --arg path "$rel" \
-      --rawfile payload "$payload_file" \
-      '. + [{path: ("/" + $path), payload: $payload, payloadType: "InlineBase64"}]' \
-      "$parts_file" > "${parts_file}.tmp" && mv "${parts_file}.tmp" "$parts_file"
-    rm -f "$payload_file"
-  done < <(find "$source_dir" -type f -print0 | sort -z)
-
-  jq -nc \
-    --argjson pairing "$allow_pairing" \
-    --slurpfile parts "$parts_file" \
-    '{definitionParts: $parts[0], options: {allowPairingByName: $pairing}}'
-  rm -f "$parts_file"
+    printf '\001%s\t' "${file#"${source_dir}/"}"
+    base64 < "$file" || return 1
+  done < <(find "$source_dir" -type f -print0 | sort -z) \
+    | tr -d '\r\n' \
+    | tr '\001' '\n' \
+    | jq -ncR \
+      --argjson pairing "$allow_pairing" \
+      '{
+        definitionParts: [
+          inputs | select(length > 0) | split("\t")
+          | {path: ("/" + .[0]), payload: .[1], payloadType: "InlineBase64"}
+        ],
+        options: {allowPairingByName: $pairing}
+      }'
 }
 
 main() {

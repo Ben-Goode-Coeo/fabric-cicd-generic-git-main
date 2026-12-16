@@ -13,7 +13,7 @@
 #                   [{name, object, property, light, dark, basis}];
 #                   "styles" echoes {type, entries}: the colours on a
 #                   (template) visual bound to Theme Colours (see style_entries).
-#   $styles         (optional, --argjson, bind mode) {"<visualType>": [entry]}
+#   $styles         (optional, --slurpfile, bind mode) [{"<visualType>": [entry]}]
 #                   from the template's visuals; applied before the rules.
 #
 # A per-type measure is named "Colour <Visual Type> <Object> <Property>", e.g.
@@ -389,4 +389,4 @@ end;
 | if $mode == "slots" then theme | slots
   elif $mode == "styles" then {type: .visual.visualType, entries: style_entries}
   # Template colours first: the role rules then only fill what is still unset.
-  else apply_template_styles($ARGS.named.styles // {}) | theme | bind_slots end
+  else apply_template_styles($ARGS.named.styles[0] // {}) | theme | bind_slots end

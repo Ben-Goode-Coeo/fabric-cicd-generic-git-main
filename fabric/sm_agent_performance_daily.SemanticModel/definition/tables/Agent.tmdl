@@ -1,0 +1,66 @@
+/// One row per agent. Dummy data - replace the partition source with your real agent/HR table.
+table Agent
+	lineageTag: 9f8cb310-58a2-4cb3-9a69-369d87a4732b
+
+	column 'Agent ID'
+		dataType: int64
+		isHidden
+		lineageTag: 8db35799-06b6-4044-9658-86c9b18719ff
+		summarizeBy: none
+		sourceColumn: Agent ID
+
+	column 'Agent Name'
+		dataType: string
+		lineageTag: 9a4ca29a-8f49-484f-86e8-a02b1b9a0151
+		sourceColumn: Agent Name
+
+	column 'Line of Business'
+		dataType: string
+		lineageTag: 5eeb3891-9d09-42f7-aa25-e4759482c6ef
+		sourceColumn: Line of Business
+
+	column Site
+		dataType: string
+		lineageTag: c835fc85-0184-4501-a499-c02ee69d5ebc
+		sourceColumn: Site
+
+	column Team
+		dataType: string
+		lineageTag: 113353de-dc15-4979-84f1-2a6a9def0a04
+		sourceColumn: Team
+
+	column 'Site · Team'
+		dataType: string
+		lineageTag: eb2131f8-e80d-4de8-a4eb-f54a1f8f178a
+		sourceColumn: Site · Team
+
+	column Role
+		dataType: string
+		lineageTag: f3d2c9db-33b4-485e-8ead-7e1cad1e1bb4
+		sourceColumn: Role
+
+	partition Agent = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Agent ID" = Int64.Type, #"Agent Name" = text, #"Line of Business" = text, Site = text, Team = text, Role = text],
+				        {
+				            {1, "Alex Morgan", "Inbound", "Doncaster", "Home Tech", "Advisor"},
+				            {2, "Sam Patel", "Inbound", "Doncaster", "Home Tech", "Advisor"},
+				            {3, "Jordan Lee", "Inbound", "Doncaster", "Home Tech", "Advisor"},
+				            {4, "Chris Walker", "Inbound", "Doncaster", "Home Tech", "Advisor"},
+				            {5, "Priya Shah", "Inbound", "Doncaster", "Broadband", "Advisor"},
+				            {6, "Tom Hughes", "Inbound", "Doncaster", "Broadband", "Advisor"},
+				            {7, "Megan Price", "Inbound", "Sunderland", "Home Tech", "Advisor"},
+				            {8, "Daniel Evans", "Inbound", "Sunderland", "Home Tech", "Advisor"},
+				            {9, "Aisha Khan", "Outbound", "Sunderland", "Retention", "Advisor"},
+				            {10, "Ryan Cole", "Outbound", "Sunderland", "Retention", "Advisor"},
+				            {11, "Hannah Wood", "Outbound", "Doncaster", "Retention", "Advisor"},
+				            {12, "Luke Turner", "Outbound", "Doncaster", "Retention", "Advisor"}
+				        }
+				    ),
+				    #"Added Site Team" = Table.AddColumn(Source, "Site · Team", each [Team] & " · " & [Site], type text)
+				in
+				    #"Added Site Team"
+

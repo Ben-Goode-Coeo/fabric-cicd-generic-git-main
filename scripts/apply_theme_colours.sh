@@ -41,9 +41,11 @@ Then, for each report (other than the template) the script:
          pane, holds the mode for every page (the colour measures read it);
          'Display Mode' slicers, which held it before, are removed;
        - a "Dark" button (shown in light mode) and a "Light" button (shown in
-         dark mode), copied from the --buttons-from report, are stacked on
-         every page (tooltip pages excepted), where the old slicer was or
-         top-right;
+         dark mode), copied from the front page (first in page order) of the
+         --buttons-from report, are stacked on every page (tooltip pages
+         excepted), where the old slicer was or top-right. Buttons already
+         on a page are restyled to match (size, text, colours, outline,
+         padding), keeping their right edge and vertical centre;
        - "Light Mode" and "Dark Mode" bookmarks are written so that each sets
          the report filter and swaps which button is visible.
      The template report gets this step too, and nothing else.
@@ -87,8 +89,8 @@ Options:
   --keep-literals     Do not replace hard-coded hex colours.
   --buttons-from <name>
                       Report to copy the Light/Dark buttons from; it must
-                      have "Light Mode" and "Dark Mode" bookmarks (default:
-                      the template).
+                      have "Light Mode" and "Dark Mode" bookmarks, and the
+                      buttons on its front page (default: the template).
   --no-toggle         Do not add the Light/Dark buttons to pages.
   --no-background     Do not add the background shape to pages.
   --no-new-types      Do not add visual types the template lacks to it.
@@ -104,7 +106,10 @@ CHECK="false"
 # write_if_changed usually runs at the end of a pipeline (a subshell), so the
 # count of changed files is kept in a file rather than a variable.
 PENDING_FILE="$(mktemp)"
-trap 'rm -f "$PENDING_FILE"' EXIT
+# The template styles for jq: as an argument they can exceed the Windows
+# command-line limit (about 32,000 characters).
+STYLES_FILE="$(mktemp)"
+trap 'rm -f "$PENDING_FILE" "$STYLES_FILE"' EXIT
 pending_count() { wc -l <"$PENDING_FILE" | tr -d ' '; }
 
 # Write stdin to <target> when its content differs. JSON files are compared
@@ -375,26 +380,51 @@ find_bookmark_id() {
 }
 
 # Echo the first visual.json in <report_dir> matching jq filter <filter>.
+# Args: <report_dir> <filter> [bookmark_id] [page_id: only this page]
 find_visual() {
-  local report_dir="$1" filter="$2" bm="${3:-}" visual
+  local report_dir="$1" filter="$2" bm="${3:-}" page="${4:-}" visual
   while IFS= read -r -d '' visual; do
     if jq -e --arg bm "$bm" "$filter" "$visual" >/dev/null; then echo "$visual"; return 0; fi
-  done < <(find "${report_dir}/definition/pages" -name visual.json -print0 | sort -z)
+  done < <(find "${report_dir}/definition/pages${page:+/${page}}" -name visual.json -print0 | sort -z)
   return 1
 }
 
-# Echo "<dark button>\t<light button>" visual.json paths from the report the
-# buttons are copied from.
+# Echo a template button (compact JSON) with its padding written out in full:
+# what the button sets, else what its report's theme sets for buttons, else
+# what the theme sets for every visual, else 0. The copies then look the same
+# in a report whose theme pads visuals differently.
+# Args: <button_visual_json>
+resolved_button() {
+  local tpl="$1" report_dir="${1%/definition/pages/*}" theme_path theme="{}"
+  theme_path="$(jqr -r '.themeCollection.customTheme.name as $n
+    | [.resourcePackages[]? | select(.type == "RegisteredResources") | .items[]
+       | select(.name == $n) | .path][0] // empty' "${report_dir}/definition/report.json")"
+  theme_path="${report_dir}/StaticResources/RegisteredResources/${theme_path}"
+  if [[ -f "$theme_path" ]]; then
+    theme="$(jqr -c '(.visualStyles["*"]["*"].padding[0] // {})
+      + (.visualStyles.actionButton["*"].padding[0] // {})' "$theme_path")"
+  fi
+  jqr -c --argjson theme "$theme" '
+    ({top: 0, bottom: 0, left: 0, right: 0} + $theme | {top, bottom, left, right}
+      | map_values({expr: {Literal: {Value: "\(.)D"}}})) as $base
+    | .visual.visualContainerObjects.padding = [{properties:
+        ($base + ([.visual.visualContainerObjects.padding[]?.properties] | add // {}))}]' "$tpl"
+}
+
+# Echo "<dark button>\t<light button>" visual.json paths from the front page
+# (the first in page order) of the report the buttons are copied from.
 find_mode_templates() {
-  local src="$1" dark_bm light_bm dark light
+  local src="$1" dark_bm light_bm dark light front
+  front="$(jqr -r '.pageOrder[0] // empty' "${src}/definition/pages/pages.json")"
+  [[ -n "$front" ]] || { log_warn "'$(basename "$src" .Report)' has no page order"; return 1; }
   dark_bm="$(find_bookmark_id "$src" "$DARK_BOOKMARK")"
   light_bm="$(find_bookmark_id "$src" "$LIGHT_BOOKMARK")"
   [[ -n "$dark_bm" && -n "$light_bm" ]] \
     || { log_warn "'$(basename "$src" .Report)' has no '${DARK_BOOKMARK}'/'${LIGHT_BOOKMARK}' bookmarks"; return 1; }
-  dark="$(find_visual "$src" "(${BUTTON_LINK_JQ}) == \$bm" "$dark_bm")" \
-    || { log_warn "'$(basename "$src" .Report)' has no button linked to '${DARK_BOOKMARK}'"; return 1; }
-  light="$(find_visual "$src" "(${BUTTON_LINK_JQ}) == \$bm" "$light_bm")" \
-    || { log_warn "'$(basename "$src" .Report)' has no button linked to '${LIGHT_BOOKMARK}'"; return 1; }
+  dark="$(find_visual "$src" "(${BUTTON_LINK_JQ}) == \$bm" "$dark_bm" "$front")" \
+    || { log_warn "'$(basename "$src" .Report)' has no button linked to '${DARK_BOOKMARK}' on its front page"; return 1; }
+  light="$(find_visual "$src" "(${BUTTON_LINK_JQ}) == \$bm" "$light_bm" "$front")" \
+    || { log_warn "'$(basename "$src" .Report)' has no button linked to '${LIGHT_BOOKMARK}' on its front page"; return 1; }
   printf '%s\t%s\n' "$dark" "$light"
 }
 
@@ -430,7 +460,8 @@ write_mode_bookmark() {
 
 # Give the report the Light/Dark toggle: a hidden report-level filter on
 # 'Display Mode'[Mode], the two buttons on every page (tooltip pages excepted)
-# where missing, and the two bookmarks, (re)written to cover every page.
+# (added where missing, restyled to match the template buttons where present),
+# and the two bookmarks, (re)written to cover every page.
 # 'Display Mode' slicers, which held the mode before, are removed.
 # Args: <report_dir> <dark_tpl> <light_tpl>
 add_mode_buttons() {
@@ -441,6 +472,10 @@ add_mode_buttons() {
   dark_bm="$(find_bookmark_id "$report_dir" "$DARK_BOOKMARK")"; dark_bm="${dark_bm:-$(new_id)}"
   light_bm="$(find_bookmark_id "$report_dir" "$LIGHT_BOOKMARK")"; light_bm="${light_bm:-$(new_id)}"
   mode_filter="$(ensure_mode_filter "$report_dir")"
+
+  local dark_button light_button
+  dark_button="$(resolved_button "$dark_tpl")"
+  light_button="$(resolved_button "$light_tpl")"
 
   local bw bh
   bw="$(jqr '.position.width' "$dark_tpl")"
@@ -511,16 +546,38 @@ add_mode_buttons() {
 
     # 2. The buttons. Reports open in Light mode, so "Dark" is visible and
     # "Light" hidden; existing buttons saved the other way round are fixed.
-    local kind tpl bm id
+    # Existing buttons take everything from the template button except their
+    # name, group, bookmark, layer and place (right edge and vertical centre).
+    # The template buttons themselves are the source: they are not restyled.
+    local kind tpl button bm id
     for kind in dark light; do
+      if [[ "$kind" == "dark" ]]; then
+        tpl="$dark_tpl"; button="$dark_button"; bm="$dark_bm"
+      else
+        tpl="$light_tpl"; button="$light_button"; bm="$light_bm"
+      fi
       if [[ "$(jqr --arg k "$kind" 'map(select(.kind == $k)) | length' <<<"$summary")" -gt 0 ]]; then
         while IFS= read -r file; do
-          jq --arg kind "$kind" 'if $kind == "light" then .isHidden = true else del(.isHidden) end' "$file" \
-            | write_if_changed "$file" json
+          if [[ "$file" -ef "$tpl" ]]; then
+            jq --arg kind "$kind" 'if $kind == "light" then .isHidden = true else del(.isHidden) end' "$file" \
+              | write_if_changed "$file" json
+            continue
+          fi
+          jq --argjson t "$button" --arg bm "$bm" --arg kind "$kind" '
+            . as $old | $t
+            | .name = $old.name
+            | .position = ($old.position + {width: $t.position.width, height: $t.position.height})
+            | .position.x = $old.position.x + ($old.position.width - $t.position.width)
+            | .position.y = $old.position.y + (($old.position.height - $t.position.height) / 2)
+            | .visual.visualContainerObjects.visualLink |= map(
+                if .properties.bookmark then .properties.bookmark.expr.Literal.Value = "'"'"'\($bm)'"'"'" else . end)
+            | del(.parentGroupName)
+            | if $old.parentGroupName then .parentGroupName = $old.parentGroupName else . end
+            | if $kind == "light" then .isHidden = true else del(.isHidden) end
+          ' "$file" | write_if_changed "$file" json
         done < <(jqr -r --arg k "$kind" '.[] | select(.kind == $k) | .file' <<<"$summary")
         continue
       fi
-      if [[ "$kind" == "dark" ]]; then tpl="$dark_tpl"; bm="$dark_bm"; else tpl="$light_tpl"; bm="$light_bm"; fi
       id="$(new_id)"; z=$((z + 1))
       jq --arg id "$id" --arg bm "$bm" --arg kind "$kind" --argjson z "$z" --argjson a "$anchor" '
         .name = $id
@@ -529,7 +586,7 @@ add_mode_buttons() {
             if .properties.bookmark then .properties.bookmark.expr.Literal.Value = "'"'"'\($bm)'"'"'" else . end)
         | del(.parentGroupName)
         | if $kind == "light" then .isHidden = true else del(.isHidden) end
-      ' "$tpl" | write_if_changed "${visuals_dir}/${id}/visual.json" json
+      ' <<<"$button" | write_if_changed "${visuals_dir}/${id}/visual.json" json
       summary="$(jqr -c --arg id "$id" --arg k "$kind" '. + [{name: $id, kind: $k}]' <<<"$summary")"
       log_info "  ${verb} '${kind^}' button to page '${page_name}'"
     done
@@ -675,9 +732,10 @@ model_colour_measures() {
 sync_visuals() {
   local report_dir="$1" colours="$2" keep_literals="$3" styles="${4:-}" visual out
   [[ -n "$styles" ]] || styles='{}'
+  printf '%s' "$styles" >"$STYLES_FILE"
   while IFS= read -r -d '' visual; do
     out="$(jq --argjson colours "$colours" --argjson keep_literals "$keep_literals" \
-      --argjson styles "$styles" -f "$THEME_JQ" "$visual")" || die "Failed to process ${visual}"
+      --slurpfile styles "$STYLES_FILE" -f "$THEME_JQ" "$visual")" || die "Failed to process ${visual}"
     printf '%s' "$out" | write_if_changed "$visual" json
   done < <(find "${report_dir}/definition/pages" -name visual.json -print0 2>/dev/null | sort -z)
 }
@@ -783,12 +841,15 @@ copy_visual_to_template() {
     def keep_own_model: if type == "object" then map_values(
         if type == "array" then map(if (.properties | type) == "object"
             then .properties |= with_entries(select(.value | own_model)) else . end)
-          | map(select(.properties != {})) else . end) else . end;
+          | map(select(.properties != {})) else . end)
+      | with_entries(select(.value != [])) else . end;
     .name = $id
     | .position = {x: $p.x, y: $p.y, z: $p.z, width: 560, height: 360, tabOrder: $p.z}
     | del(.parentGroupName, .isHidden, .filterConfig, .visual.query)
-    | .visual.objects |= keep_own_model
-    | .visual.visualContainerObjects |= keep_own_model
+    # Either group can be absent: updating it then would add it as null, which the
+    # Fabric import API rejects (it must be an object, or left out).
+    | (.visual.objects | values) |= keep_own_model
+    | (.visual.visualContainerObjects | values) |= keep_own_model
     | .visual.visualType as $type
     | .visual.visualContainerObjects.title = (
         (.visual.visualContainerObjects.title // [{properties: {}}]) | .[0].properties += {
@@ -805,10 +866,12 @@ copy_visual_to_template() {
 # Args: <log_file> <template> <type> <instances_json> <visual_id> <slots_json>
 log_template_change() {
   local log_file="$1" template="$2" type="$3" instances="$4" visual_id="$5" slots="$6" entry
-  entry="$(jqr -rn --arg tpl "$template" --arg type "$type" --arg vid "$visual_id" \
+  # On stdin: as an argument the instances can exceed the Windows command-line limit.
+  entry="$(jqr -r --arg tpl "$template" --arg type "$type" --arg vid "$visual_id" \
       --arg page "$NEW_TYPES_PAGE" --arg date "$(date +%Y-%m-%d)" \
-      --argjson inst "$instances" --argjson slots "$slots" '
-    ($inst[0]) as $first
+      --argjson slots "$slots" '
+    . as $inst
+    | ($inst[0]) as $first
     | ($inst | map(.report) | unique) as $reports
     | [
       "## \($date): `\($type)` added to the template",
@@ -834,7 +897,7 @@ log_template_change() {
       "- [ ] Check the visual in both modes. Colours it leaves at their defaults do not follow the mode: set them in the template, or add a rule for `\($type)` in `scripts/lib/theme_colours.jq`.",
       "- [ ] Move the visual to a suitable template page and lay it out (the script only needs the type to be somewhere in the template).",
       ""
-    ] | join("\n")')"
+    ] | join("\n")' <<<"$instances")"
   if [[ "$CHECK" == "true" ]]; then
     log_warn "Would log '${type}' in ${log_file#"${FABRIC_REPO_ROOT}/"}"
     return 0

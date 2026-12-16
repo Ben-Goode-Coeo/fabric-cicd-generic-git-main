@@ -1,0 +1,169 @@
+/// Fact table: one row per agent per working day. Dummy data generated in Power Query with a deterministic pseudo-random function - replace the partition source with your real data.
+table 'Agent Daily KPI'
+	lineageTag: 01c1ddf7-3081-4834-81a4-877cfd942992
+
+	column 'Agent ID'
+		dataType: int64
+		isHidden
+		lineageTag: 2c8aed0b-cd6c-4523-ad46-3bc2a74689eb
+		summarizeBy: none
+		sourceColumn: Agent ID
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 6948b7e5-1166-4993-a714-0294cf10bc7b
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Calls Handled'
+		dataType: int64
+		lineageTag: 538b83f5-d18b-4562-a137-27839ffd4e6c
+		summarizeBy: sum
+		sourceColumn: Calls Handled
+
+	column 'Eligible Calls'
+		dataType: int64
+		lineageTag: 966db7c1-7e4c-4867-974e-327cc234f1ec
+		summarizeBy: sum
+		sourceColumn: Eligible Calls
+
+	column 'FCR Calls'
+		dataType: int64
+		lineageTag: 64841269-eb77-4a97-b1c2-21c24412d75b
+		summarizeBy: sum
+		sourceColumn: FCR Calls
+
+	column 'IB Handle Seconds'
+		dataType: int64
+		lineageTag: ba19dfd3-50a0-4512-bdbf-845fde535532
+		summarizeBy: sum
+		sourceColumn: IB Handle Seconds
+
+	column 'OB Eligible Contacts'
+		dataType: int64
+		lineageTag: eff73553-5623-4de9-bfc8-a08ccf40b11e
+		summarizeBy: sum
+		sourceColumn: OB Eligible Contacts
+
+	column 'Manual OB Contacts'
+		dataType: int64
+		lineageTag: 9fc3069e-6fd7-4b05-9c3f-30cd1b1474c5
+		summarizeBy: sum
+		sourceColumn: Manual OB Contacts
+
+	column 'Engineering Referrals'
+		dataType: int64
+		lineageTag: 0eb38609-7b22-46c9-a4ad-2403a83f871b
+		summarizeBy: sum
+		sourceColumn: Engineering Referrals
+
+	column 'Engineering Appointments'
+		dataType: int64
+		lineageTag: bdddb85c-1fa1-4aec-989a-c2619e4d128d
+		summarizeBy: sum
+		sourceColumn: Engineering Appointments
+
+	column 'Circet Clears'
+		dataType: int64
+		lineageTag: 7900cb4f-cb3d-4d4f-b81b-c56236180f51
+		summarizeBy: sum
+		sourceColumn: Circet Clears
+
+	column Interactions
+		dataType: int64
+		lineageTag: 421bc2c5-b784-4c49-942e-667c19774887
+		summarizeBy: sum
+		sourceColumn: Interactions
+
+	column 'Positive Sentiment Interactions'
+		dataType: int64
+		lineageTag: fc63f1d1-f4cc-40a5-89d9-c9ce6842efe6
+		summarizeBy: sum
+		sourceColumn: Positive Sentiment Interactions
+
+	column 'OB Contacts'
+		dataType: int64
+		lineageTag: 32944492-9558-4270-ab86-4fc7d88e3b32
+		summarizeBy: sum
+		sourceColumn: OB Contacts
+
+	column 'OB Handle Seconds'
+		dataType: int64
+		lineageTag: 5038c500-7b5e-46da-99eb-22683e6929d2
+		summarizeBy: sum
+		sourceColumn: OB Handle Seconds
+
+	column Transfers
+		dataType: int64
+		lineageTag: cc9cda9a-f6f0-4da5-9da2-8d1ad28d29c0
+		summarizeBy: sum
+		sourceColumn: Transfers
+
+	column 'Credit Amount'
+		dataType: decimal
+		formatString: £#,0.00
+		lineageTag: 020cc7bd-833d-4c92-a918-1ab8bd0c63c4
+		summarizeBy: sum
+		sourceColumn: Credit Amount
+
+	column 'Credit Transactions'
+		dataType: int64
+		lineageTag: c0303c19-1382-45d7-a3ac-b5df0ffa5e99
+		summarizeBy: sum
+		sourceColumn: Credit Transactions
+
+	partition 'Agent Daily KPI' = m
+		mode: import
+		source =
+				let
+				    Rand = (seed as number) as number =>
+				        let
+				            a = Number.Mod(seed * 48271, 2147483647),
+				            b = Number.Mod(a * 48271, 2147483647)
+				        in
+				            b / 2147483647,
+				    Agents = {1..12},
+				    Today = Date.From(DateTime.LocalNow()),
+				    StartDate = Date.StartOfMonth(Date.AddMonths(Today, -1)),
+				    Days = List.Select(List.Dates(StartDate, Duration.Days(Today - StartDate) + 1, #duration(1, 0, 0, 0)), each Date.DayOfWeek(_, Day.Monday) < 5),
+				    Rows = List.Combine(List.Transform(Agents, (ag) => List.Transform(Days, (d) =>
+				        let
+				            k = ag * 7919 + Number.From(d) * 104729,
+				            r = (n) => Rand(k + n * 15485863),
+				            Calls = 8 + Number.RoundDown(r(1) * 7),
+				            Eligible = Number.Round(Calls * 0.75),
+				            OBContacts = 2 + Number.RoundDown(r(9) * 3),
+				            OBEligible = OBContacts + 2 + Number.RoundDown(r(4) * 6),
+				            CreditTx = if r(12) < 0.06 then 1 else 0
+				        in
+				            {
+				                ag, d, Calls, Eligible,
+				                Number.Round(Eligible * (0.60 + r(2) * 0.12)),
+				                Number.Round(Calls * (1150 + r(3) * 340)),
+				                OBEligible,
+				                Number.Round(OBEligible * (0.17 + r(5) * 0.20)),
+				                if r(6) < 0.11 then 1 else 0,
+				                if r(14) < 0.10 then 1 else 0,
+				                if r(7) < 0.05 then 1 else 0,
+				                Calls + OBContacts,
+				                Number.Round((Calls + OBContacts) * (0.25 + r(8) * 0.125)),
+				                OBContacts,
+				                Number.Round(OBContacts * (750 + r(10) * 160)),
+				                Number.Round(Calls * (0.06 + r(11) * 0.07)),
+				                CreditTx * Number.Round(8 + r(13) * 30, 2),
+				                CreditTx
+				            }
+				    ))),
+				    Result = #table(
+				        type table [#"Agent ID" = Int64.Type, Date = date, #"Calls Handled" = Int64.Type, #"Eligible Calls" = Int64.Type, #"FCR Calls" = Int64.Type, #"IB Handle Seconds" = Int64.Type, #"OB Eligible Contacts" = Int64.Type, #"Manual OB Contacts" = Int64.Type, #"Engineering Referrals" = Int64.Type, #"Engineering Appointments" = Int64.Type, #"Circet Clears" = Int64.Type, Interactions = Int64.Type, #"Positive Sentiment Interactions" = Int64.Type, #"OB Contacts" = Int64.Type, #"OB Handle Seconds" = Int64.Type, Transfers = Int64.Type, #"Credit Amount" = Currency.Type, #"Credit Transactions" = Int64.Type],
+				        Rows
+				    )
+				in
+				    Result
+

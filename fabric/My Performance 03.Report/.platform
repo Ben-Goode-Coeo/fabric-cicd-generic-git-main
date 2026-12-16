@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "My Performance 03"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "95ead90c-5b99-ac1f-45cc-e5bcc9975f21"
+  }
+}

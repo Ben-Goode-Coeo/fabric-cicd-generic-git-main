@@ -279,7 +279,7 @@ For each report other than the template, the script:
 2. Copies the template's custom theme file into the report and registers it in `report.json`, if the report has no custom theme.
 3. Adds the Light/Dark toggle:
    - A report-level filter on `'Display Mode'[Mode]`, hidden in the filter pane, holds the mode. The colour measures read it, and because it's report-level it applies to every page, tooltip and drill-through pages included. It starts at `Light`. `Display Mode` slicers, which held the mode in earlier versions, are removed.
-   - A **Dark** button, shown in light mode, and a **Light** button, shown in dark mode, copied from the template (or from the report named by `--buttons-from`), are stacked on every page except tooltip pages. They go where the old slicer was, or top-right.
+   - A **Dark** button, shown in light mode, and a **Light** button, shown in dark mode, copied from the front page (first in page order) of the template (or of the report named by `--buttons-from`), are stacked on every page except tooltip pages. They go where the old slicer was, or top-right. Buttons already on a page are restyled to match the source buttons (size, text, colours, outline and padding), keeping their right edge and vertical centre. To restyle every toggle, change the two buttons on the template's front page and run the script.
    - **Light Mode** and **Dark Mode** bookmarks are written. Each one sets the report filter and swaps which button is visible on every page.
 
    The template report gets this step too, and nothing else. Pass `--no-toggle` to skip it.

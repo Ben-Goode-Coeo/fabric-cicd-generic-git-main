@@ -1,0 +1,99 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "aa478c132bad7d5f1961",
+  "position": {
+    "x": 103.69077306733168,
+    "y": 517.10723192019952,
+    "z": 59001,
+    "height": 43.092269326683294,
+    "width": 368.9775561097257,
+    "tabOrder": 60001
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": {
+                      "propertyIdentifier": {
+                        "objectName": "values",
+                        "propertyName": "expr"
+                      },
+                      "selector": {
+                        "id": "Eligible Calls"
+                      }
+                    },
+                    "textStyle": {
+                      "fontFamily": "Verdana",
+                      "fontSize": "12pt",
+                      "color": "#d1d0e0"
+                    }
+                  },
+                  {
+                    "value": " Eligible Calls",
+                    "textStyle": {
+                      "fontFamily": "Verdana",
+                      "fontSize": "12pt",
+                      "color": "#d1d0e0"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "expr": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Eligible Calls"
+                },
+                "Annotations": {
+                  "NaturalLanguage": {
+                    "version": 1,
+                    "kind": "NaturalLanguage",
+                    "annotation": {
+                      "name": "Eligible Calls"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "Eligible Calls"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

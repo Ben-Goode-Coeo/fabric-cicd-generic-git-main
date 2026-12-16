@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "sm_agent_performance_daily"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4cebf7bd-175d-49a4-8958-322838c80454"
+  }
+}

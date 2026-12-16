@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "07b48ca102be234b0107",
+  "displayName": "Understand Sentiment XP",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "340ddf9b1b8ee24e5b0e",
+      "target": "14ddda7825927208090f",
+      "type": "NoFilter"
+    }
+  ]
+}

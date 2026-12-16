@@ -1,0 +1,99 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "3518cdb2821700b31967",
+  "position": {
+    "x": 1000.5486284289277,
+    "y": 860.498753117207,
+    "z": 63001,
+    "height": 43.092269326683294,
+    "width": 368.9775561097257,
+    "tabOrder": 64001
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": {
+                      "propertyIdentifier": {
+                        "objectName": "values",
+                        "propertyName": "expr"
+                      },
+                      "selector": {
+                        "id": "Transfers"
+                      }
+                    },
+                    "textStyle": {
+                      "fontFamily": "Verdana",
+                      "fontSize": "12pt",
+                      "color": "#d1d0e0"
+                    }
+                  },
+                  {
+                    "value": " Transfers",
+                    "textStyle": {
+                      "fontFamily": "Verdana",
+                      "fontSize": "12pt",
+                      "color": "#d1d0e0"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "expr": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Transfers Made Volume"
+                },
+                "Annotations": {
+                  "NaturalLanguage": {
+                    "version": 1,
+                    "kind": "NaturalLanguage",
+                    "annotation": {
+                      "name": "Transfers"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "Transfers"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/reportExtension/1.0.0/schema.json",
+  "name": "extension",
+  "entities": [
+    {
+      "name": "_measures",
+      "measures": [
+        {
+          "name": "Dynamic Greeting",
+          "dataType": "Double",
+          "expression": "\nVAR UTCNow = UTCNOW()\n\nVAR CurrentYear = YEAR(UTCNow)\n\n-- Last Sunday in March\nVAR March31 = DATE(CurrentYear, 3, 31)\nVAR BSTStart =\n    March31 - WEEKDAY(March31, 1) + 1\n\n-- Last Sunday in October\nVAR October31 = DATE(CurrentYear, 10, 31)\nVAR BSTEnd =\n    October31 - WEEKDAY(October31, 1) + 1\n\n-- BST starts and ends at 01:00 UTC\nVAR IsBST =\n    UTCNow >= (BSTStart + TIME(1, 0, 0))\n    && UTCNow < (BSTEnd + TIME(1, 0, 0))\n\nVAR UKNow =\n    UTCNow + IF(IsBST, 1 / 24, 0)\n\nVAR CurrentHour =\n    HOUR(UKNow)\n\nVAR Greeting =\n    SWITCH(\n        TRUE(),\n        CurrentHour < 12, \"Good Morning\",\n        CurrentHour < 17, \"Good Afternoon\",\n        \"Good Evening\"\n    )\n\nVAR FirstName =\n    SELECTEDVALUE(dim_employee[employee_forename], \"\")\n\nRETURN\n    Greeting &\n    IF(\n        FirstName <> \"\",\n        \" \" & FirstName,\n        \"\"\n    )\n ",
+          "formatString": "General Number",
+          "displayFolder": "07 System"
+        }
+      ]
+    }
+  ]
+}

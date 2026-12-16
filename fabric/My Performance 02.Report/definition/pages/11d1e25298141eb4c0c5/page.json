@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "11d1e25298141eb4c0c5",
+  "displayName": "Understand Dialler AHT",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "4542318e73a779f90574",
+      "target": "d75c7c1c23b867bf4fdd",
+      "type": "NoFilter"
+    }
+  ]
+}

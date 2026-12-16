@@ -1,0 +1,99 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "6b5b6a47814f0a228708",
+  "position": {
+    "x": 1000.2272727272726,
+    "y": 516.98863636363637,
+    "z": 64001,
+    "height": 43.092269326683294,
+    "width": 368.9775561097257,
+    "tabOrder": 65001
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": {
+                      "propertyIdentifier": {
+                        "objectName": "values",
+                        "propertyName": "expr"
+                      },
+                      "selector": {
+                        "id": "Manual OB Calls"
+                      }
+                    },
+                    "textStyle": {
+                      "fontFamily": "Verdana",
+                      "fontSize": "12pt",
+                      "color": "#d1d0e0"
+                    }
+                  },
+                  {
+                    "value": " Manual outbound calls handled",
+                    "textStyle": {
+                      "fontFamily": "Verdana",
+                      "fontSize": "12pt",
+                      "color": "#d1d0e0"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "expr": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Outbound Volume"
+                },
+                "Annotations": {
+                  "NaturalLanguage": {
+                    "version": 1,
+                    "kind": "NaturalLanguage",
+                    "annotation": {
+                      "name": "Manual OB Calls"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "Manual OB Calls"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
