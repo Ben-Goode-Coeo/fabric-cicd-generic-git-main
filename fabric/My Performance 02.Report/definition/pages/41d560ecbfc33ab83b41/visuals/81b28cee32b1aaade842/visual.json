@@ -96,63 +96,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#FFFFFF'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#2A2A2A'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -190,63 +135,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#FFFFFF'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#2A2A2A'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -284,63 +174,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#FFFFFF'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#2A2A2A'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#1A1A2E'"
                     }
                   }
                 }
@@ -378,63 +213,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#FFFFFF'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#2A2A2A'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#1A1A2E'"
                     }
                   }
                 }
@@ -474,63 +254,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#FFFFFF'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#2A2A2A'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -568,63 +293,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#FFFFFF'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#2A2A2A'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -662,63 +332,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#FFFFFF'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#2A2A2A'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#1A1A2E'"
                     }
                   }
                 }
@@ -756,63 +371,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#FFFFFF'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#2A2A2A'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#1A1A2E'"
                     }
                   }
                 }
@@ -919,63 +479,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#1B1B33'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#F0F0F0'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#1B1B33'"
                     }
                   }
                 }
@@ -1006,63 +511,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#1B1B33'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#F0F0F0'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#2A2A4A'"
                     }
                   }
                 }
@@ -1093,63 +543,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#1B1B33'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#F0F0F0'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#E3C8F7'"
                     }
                   }
                 }
@@ -1180,63 +575,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#1B1B33'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#F0F0F0'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#E3C8F7'"
                     }
                   }
                 }
@@ -1269,63 +609,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#34345A'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#E3E3E3'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#34345A'"
                     }
                   }
                 }
@@ -1356,63 +641,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "1L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#9B6BE0'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 0,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "Theme Colours"
-                                    }
-                                  },
-                                  "Property": "Display Mode Index"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0L"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#DC00E0'"
-                            }
-                          }
-                        }
-                      ]
+                    "Literal": {
+                      "Value": "'#9B6BE0'"
                     }
                   }
                 }
@@ -1442,22 +672,6 @@
                   "Value": "false"
                 }
               }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Surface"
-                    }
-                  }
-                }
-              }
             }
           }
         }
@@ -1471,22 +685,6 @@
                   "Value": "false"
                 }
               }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Border"
-                    }
-                  }
-                }
-              }
             }
           }
         }
@@ -1498,22 +696,6 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Text"
-                    }
-                  }
                 }
               }
             }
@@ -1587,28 +769,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'Line of business filter (hidden, keeps sync)'"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Muted Text"
-                    }
-                  }
                 }
               }
             }

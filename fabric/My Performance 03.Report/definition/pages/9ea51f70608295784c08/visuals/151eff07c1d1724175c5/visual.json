@@ -4,10 +4,10 @@
   "position": {
     "x": 1839.3749999999998,
     "y": 32.215909090909086,
-    "z": 32001,
+    "z": 32000,
     "height": 47.55681818181818,
     "width": 52.159090909090907,
-    "tabOrder": 32001
+    "tabOrder": 32000
   },
   "visual": {
     "visualType": "actionButton",
@@ -58,13 +58,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Text"
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -116,13 +111,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Text"
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -186,13 +176,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Background"
+                    "Literal": {
+                      "Value": "'#0B0B1E'"
                     }
                   }
                 }
@@ -216,13 +201,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Background"
+                    "Literal": {
+                      "Value": "'#0B0B1E'"
                     }
                   }
                 }

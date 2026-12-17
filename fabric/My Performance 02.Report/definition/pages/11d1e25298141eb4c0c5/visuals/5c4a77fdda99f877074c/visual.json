@@ -85,13 +85,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Surface Alt"
+                    "Literal": {
+                      "Value": "'#1B1B33'"
                     }
                   }
                 }
@@ -128,13 +123,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Border"
+                    "Literal": {
+                      "Value": "'#C9A7F5'"
                     }
                   }
                 }

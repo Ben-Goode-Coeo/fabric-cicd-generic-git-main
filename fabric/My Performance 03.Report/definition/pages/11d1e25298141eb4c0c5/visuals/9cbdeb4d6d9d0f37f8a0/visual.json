@@ -4,10 +4,10 @@
   "position": {
     "x": 1839.3749999999998,
     "y": 26.079545454545453,
-    "z": 29001,
+    "z": 29000,
     "height": 48,
     "width": 48,
-    "tabOrder": 29001
+    "tabOrder": 29000
   },
   "visual": {
     "visualType": "actionButton",
@@ -58,13 +58,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Text"
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -116,13 +111,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Text"
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -186,13 +176,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Background"
+                    "Literal": {
+                      "Value": "'#0B0B1E'"
                     }
                   }
                 }
@@ -216,13 +201,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Background"
+                    "Literal": {
+                      "Value": "'#0B0B1E'"
                     }
                   }
                 }

@@ -4,10 +4,10 @@
   "position": {
     "x": 976,
     "y": 336,
-    "z": 24001,
+    "z": 24000,
     "height": 312,
     "width": 416,
-    "tabOrder": 25001
+    "tabOrder": 25000
   },
   "visual": {
     "visualType": "shape",
@@ -78,13 +78,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Surface"
+                    "Literal": {
+                      "Value": "'#16142B'"
                     }
                   }
                 }
@@ -121,13 +116,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Gridline"
+                    "Literal": {
+                      "Value": "'#2E2B4F'"
                     }
                   }
                 }
@@ -169,13 +159,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Surface"
+                    "Literal": {
+                      "Value": "'#16142B'"
                     }
                   }
                 }
@@ -205,13 +190,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Border"
+                    "Literal": {
+                      "Value": "'#E6E6E6'"
                     }
                   }
                 }
@@ -255,13 +235,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Text"
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -460,13 +435,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Neutral"
+                    "Literal": {
+                      "Value": "'#A4A3B8'"
                     }
                   }
                 }

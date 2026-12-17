@@ -71,13 +71,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Header Band"
+                    "Literal": {
+                      "Value": "'#16162E'"
                     }
                   }
                 }

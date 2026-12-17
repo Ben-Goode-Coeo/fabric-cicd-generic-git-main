@@ -4,10 +4,10 @@
   "position": {
     "x": 0,
     "y": 0,
-    "z": 2001,
+    "z": 2000,
     "height": 96,
     "width": 1920,
-    "tabOrder": 1
+    "tabOrder": 0
   },
   "visual": {
     "visualType": "shape",
@@ -71,13 +71,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Header Band"
+                    "Literal": {
+                      "Value": "'#16162E'"
                     }
                   }
                 }

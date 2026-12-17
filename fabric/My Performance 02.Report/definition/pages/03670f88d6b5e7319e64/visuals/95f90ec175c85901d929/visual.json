@@ -78,13 +78,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Surface"
+                    "Literal": {
+                      "Value": "'#1A1226'"
                     }
                   }
                 }
@@ -121,13 +116,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Gridline"
+                    "Literal": {
+                      "Value": "'#3A2A4A'"
                     }
                   }
                 }

@@ -4,10 +4,10 @@
   "position": {
     "x": 1581.6477272727273,
     "y": 24.545454545454543,
-    "z": 33001,
+    "z": 33000,
     "height": 49.090909090909086,
     "width": 245.45454545454544,
-    "tabOrder": 33001
+    "tabOrder": 33000
   },
   "visual": {
     "visualType": "slicer",
@@ -217,13 +217,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Surface Alt"
+                    "Literal": {
+                      "Value": "'#1B1B33'"
                     }
                   }
                 }
@@ -253,13 +248,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Border"
+                    "Literal": {
+                      "Value": "'#34345A'"
                     }
                   }
                 }
@@ -282,22 +272,6 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Text"
-                    }
-                  }
                 }
               }
             }
@@ -358,28 +332,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'Agent filter'"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Muted Text"
-                    }
-                  }
                 }
               }
             }

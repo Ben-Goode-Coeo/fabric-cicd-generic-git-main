@@ -726,6 +726,26 @@ model_colour_measures() {
   tr -d '\r' <"$1" | sed -nE "s/^[[:space:]]*measure '([^']+)'.*/\1/p" | jq -Rn '[inputs]'
 }
 
+# Keys of a visual.json, top level or under .visual, whose value is null. The
+# Fabric import API rejects them ("Expected Object but got Null"); older
+# versions of this script wrote "objects": null onto copied visuals.
+NULL_KEYS_JQ='[(to_entries[] | select(.value == null) | .key),
+               ((.visual | objects) | to_entries[] | select(.value == null) | "visual.\(.key)")]'
+
+# Remove null keys (see NULL_KEYS_JQ) from every visual in <report_dir>.
+# Args: <report_dir>
+drop_null_keys() {
+  local report_dir="$1" visual
+  while IFS= read -r visual; do
+    [[ -n "$visual" ]] || continue
+    log_info "  Removing null keys from ${visual#"${FABRIC_REPO_ROOT}/"}"
+    jq 'with_entries(select(.value != null))
+        | if (.visual | type) == "object" then .visual |= with_entries(select(.value != null)) else . end' "$visual" \
+      | write_if_changed "$visual" json
+  done < <(find "${report_dir}/definition/pages" -name visual.json -print0 2>/dev/null \
+    | xargs -0 -r jq -r "select((${NULL_KEYS_JQ}) | length > 0) | input_filename" | tr -d '\r')
+}
+
 # Bind every visual in the report to the Theme Colours measures, copying the
 # template's colours for each visual type first.
 # Args: <report_dir> <colours_json> <keep_literals> <styles_json>
@@ -1038,6 +1058,12 @@ main() {
       continue
     fi
     reports+=("$report_dir")
+  done
+
+  # Repair visuals an earlier run left with null keys, the template included:
+  # its New Visual Types page holds the copies they were written onto.
+  for report_dir in "$template_report" "${reports[@]}"; do
+    drop_null_keys "$report_dir"
   done
 
   # Visual types the template lacks go into the template first, so their new

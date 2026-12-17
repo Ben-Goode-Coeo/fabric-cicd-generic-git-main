@@ -176,13 +176,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Brand"
+                    "Literal": {
+                      "Value": "'#6B2FB3'"
                     }
                   }
                 }
@@ -206,13 +201,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Brand"
+                    "Literal": {
+                      "Value": "'#6B2FB3'"
                     }
                   }
                 }
@@ -249,13 +239,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Accent"
+                    "Literal": {
+                      "Value": "'#9B6BE0'"
                     }
                   }
                 }

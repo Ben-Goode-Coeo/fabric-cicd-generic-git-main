@@ -4,10 +4,10 @@
   "position": {
     "x": 1541.0149253731347,
     "y": 544.83582089552237,
-    "z": 54001,
+    "z": 54000,
     "height": 224.05970149253733,
     "width": 344,
-    "tabOrder": 54001
+    "tabOrder": 54000
   },
   "visual": {
     "visualType": "shape",
@@ -85,13 +85,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Surface Alt"
+                    "Literal": {
+                      "Value": "'#1B1B33'"
                     }
                   }
                 }
@@ -128,13 +123,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Border"
+                    "Literal": {
+                      "Value": "'#34345A'"
                     }
                   }
                 }

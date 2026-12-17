@@ -176,13 +176,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Negative"
+                    "Literal": {
+                      "Value": "'#FF3B6B'"
                     }
                   }
                 }
@@ -206,13 +201,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Negative"
+                    "Literal": {
+                      "Value": "'#FF6A8E'"
                     }
                   }
                 }

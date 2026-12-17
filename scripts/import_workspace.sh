@@ -59,6 +59,25 @@ build_request_body() {
       }'
 }
 
+# Fail if any report visual.json has a key, top level or under .visual, set to
+# null (e.g. "objects": null): Fabric rejects the whole report with
+# "Invalid type. Expected Object but got Null".
+# Args: <source_dir>
+check_null_visual_keys() {
+  local source_dir="$1" bad
+  bad="$(find "$source_dir" -path '*/definition/pages/*' -name visual.json -print0 \
+    | xargs -0 -r jq -r '
+        [(to_entries[] | select(.value == null) | .key),
+         ((.visual | objects) | to_entries[] | select(.value == null) | "visual.\(.key)")]
+        | select(length > 0) | "  \(input_filename): \(join(", "))"' \
+    | tr -d '\r')"
+  if [[ -n "$bad" ]]; then
+    log_error "Visuals with null keys, which Fabric will reject:"
+    printf '%s\n' "${bad//"${source_dir}/"/}" >&2
+    die "Remove those keys (scripts/apply_theme_colours.sh does this) and retry"
+  fi
+}
+
 main() {
   local env_name="" source_dir="" allow_pairing="false" dry_run="false"
 
@@ -84,6 +103,8 @@ main() {
   local file_count
   file_count="$(find "$source_dir" -type f | wc -l | tr -d ' ')"
   [[ "$file_count" == "0" ]] && die "No files found under ${source_dir}"
+
+  check_null_visual_keys "$source_dir"
 
   log_info "Building request body from ${file_count} files in ${source_dir}"
   local request_body

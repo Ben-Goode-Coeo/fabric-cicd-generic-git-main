@@ -4,10 +4,10 @@
   "position": {
     "x": 320,
     "y": 784,
-    "z": 39001,
+    "z": 39000,
     "height": 40,
     "width": 152,
-    "tabOrder": 40001
+    "tabOrder": 40000
   },
   "visual": {
     "visualType": "shape",
@@ -264,13 +264,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Theme Colours"
-                        }
-                      },
-                      "Property": "Colour Text"
+                    "Literal": {
+                      "Value": "'#1A1A2E'"
                     }
                   }
                 }
