@@ -1,0 +1,24 @@
+table Metrics
+	lineageTag: c5717b70-72c6-4c68-8aef-95d486c8c12c
+	sourceLineageTag: cc934ebb-0bd6-4a27-9884-0c1b3b5f70cc
+
+	measure 'Target Connections' = EXTERNALMEASURE("Target Connections", INTEGER, "DirectQuery to AS - shared-measures")
+		formatString: 0
+		lineageTag: 5d158f16-df09-41c5-a7a5-2e78e80babee
+		sourceLineageTag: 7313ae0d-8b3e-458c-8d4a-c91f785301a8
+		dataCategory: Uncategorized
+
+	measure 'More Target Connections' = EXTERNALMEASURE("More Target Connections", INTEGER, "DirectQuery to AS - shared-measures")
+		formatString: 0
+		lineageTag: 249f435e-bc8c-4c05-8ad4-e566b44cf542
+		sourceLineageTag: b6036eb4-ecdf-4a32-8d08-2a42bbac5e31
+		dataCategory: Uncategorized
+
+	partition Metrics = entity
+		mode: directQuery
+		source
+			entityName: Metrics
+			expressionSource: 'DirectQuery to AS - shared-measures'
+
+	annotation PBI_ResultType = Exception
+

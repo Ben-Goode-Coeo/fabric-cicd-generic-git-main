@@ -1,0 +1,77 @@
+table calls
+	lineageTag: f628c861-d124-4a52-ae7a-05f1d9bfea72
+	sourceLineageTag: [dbo].[calls]
+
+	column CallType
+		dataType: string
+		lineageTag: e321c851-51bf-4231-9f1e-45b8e9b0b59c
+		sourceLineageTag: CallType
+		summarizeBy: none
+		sourceColumn: CallType
+
+		annotation SummarizationSetBy = Automatic
+
+	column ServiceLine
+		dataType: string
+		lineageTag: bb852224-eeb2-4239-bf6c-320ab35cddd0
+		sourceLineageTag: ServiceLine
+		summarizeBy: none
+		sourceColumn: ServiceLine
+
+		annotation SummarizationSetBy = Automatic
+
+	column Handler
+		dataType: string
+		lineageTag: ed5c24dd-0ad1-4f69-b28e-f958e9ada6c3
+		sourceLineageTag: Handler
+		summarizeBy: none
+		sourceColumn: Handler
+
+		annotation SummarizationSetBy = Automatic
+
+	column TimeOnCall_minutes
+		dataType: double
+		lineageTag: 240855b8-7e43-44c7-b048-063f724b8222
+		sourceLineageTag: TimeOnCall_minutes
+		summarizeBy: sum
+		sourceColumn: TimeOnCall_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Satisfaction
+		dataType: int64
+		formatString: 0
+		lineageTag: 23858aa5-1a65-4ad7-8d9a-4c73ce0d308f
+		sourceLineageTag: Satisfaction
+		summarizeBy: sum
+		sourceColumn: Satisfaction
+
+		annotation SummarizationSetBy = Automatic
+
+	column CallerID
+		dataType: string
+		lineageTag: 967a17c0-59a7-47fd-8605-6601f4724752
+		sourceLineageTag: CallerID
+		summarizeBy: none
+		sourceColumn: CallerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CallStarted
+		dataType: string
+		lineageTag: e23cc549-342c-49eb-b1d3-cfb49f9ba6aa
+		sourceLineageTag: CallStarted
+		summarizeBy: none
+		sourceColumn: CallStarted
+
+		annotation SummarizationSetBy = Automatic
+
+	partition calls = entity
+		mode: directLake
+		source
+			entityName: calls
+			schemaName: dbo
+			expressionSource: 'DirectLake - Lakehouse_Sketch'
+

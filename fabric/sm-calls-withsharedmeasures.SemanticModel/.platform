@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "sm-calls-withsharedmeasures"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d8379c25-5cc5-971d-4778-533730a9b5cd"
+  }
+}

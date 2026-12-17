@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "sm-Calls-with-SemanticViews"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1e8e1277-d7a9-ab90-4a87-e27a16b09fda"
+  }
+}

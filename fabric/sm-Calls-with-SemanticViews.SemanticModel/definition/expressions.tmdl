@@ -1,0 +1,22 @@
+expression 'DirectQuery to AS - sm-calls-withsharedmeasures' =
+		let
+		    Source = AnalysisServices.Database("powerbi://api.powerbi.com/v1.0/myorg/BT-Fabric-Bulk-API", "sm-calls-withsharedmeasures"),
+		    Cubes = Table.Combine(Source[Data]),
+		    Cube = Cubes{[Id="Model", Kind="Cube"]}[Data]
+		in
+		    Cube
+	lineageTag: e719ce36-6510-4729-9286-2a424c8a7ad6
+
+	annotation PBI_IncludeFutureArtifacts = True
+
+expression 'DirectQuery to AS - shared-measures' =
+		let
+		    Source = AnalysisServices.Database("powerbi://api.powerbi.com/v1.0/myorg/BT-Fabric-Bulk-API", "shared-measures"),
+		    Cubes = Table.Combine(Source[Data]),
+		    Cube = Cubes{[Id="Model", Kind="Cube"]}[Data]
+		in
+		    Cube
+	lineageTag: 72576fe2-dad6-4e56-bee6-7beeb2bbac69
+
+	annotation PBI_IncludeFutureArtifacts = True
+

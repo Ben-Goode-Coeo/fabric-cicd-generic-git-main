@@ -30,21 +30,23 @@ else
 fi
 
 # LOG_LEVEL controls verbosity: DEBUG < INFO < WARN < ERROR. Default INFO.
+# Sets __LOG_LV rather than echoing, so callers avoid a $(...) subshell fork
+# (expensive on Git Bash, and log_* can be called once per exported file).
 __log_level_value() {
   case "${1:-INFO}" in
-    DEBUG) echo 10 ;;
-    INFO) echo 20 ;;
-    WARN) echo 30 ;;
-    ERROR) echo 40 ;;
-    *) echo 20 ;;
+    DEBUG) __LOG_LV=10 ;;
+    INFO) __LOG_LV=20 ;;
+    WARN) __LOG_LV=30 ;;
+    ERROR) __LOG_LV=40 ;;
+    *) __LOG_LV=20 ;;
   esac
 }
 
 __log_enabled() {
-  local want current
-  want="$(__log_level_value "$1")"
-  current="$(__log_level_value "${LOG_LEVEL:-INFO}")"
-  [[ "$want" -ge "$current" ]]
+  local want
+  __log_level_value "$1"; want=$__LOG_LV
+  __log_level_value "${LOG_LEVEL:-INFO}"
+  (( want >= __LOG_LV ))
 }
 
 __log_emit() {

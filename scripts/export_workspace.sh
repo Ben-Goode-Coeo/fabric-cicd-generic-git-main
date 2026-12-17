@@ -84,47 +84,48 @@ main() {
 
   mkdir -p "$output_dir"
 
-  # Track exported relative paths so --prune can remove stale files.
-  local manifest
-  manifest="$(mktemp)"
-  # shellcheck disable=SC2064
-  trap "rm -f '$manifest'" EXIT
-
-  # Write each definition part by decoding its base64 payload.
-  local count=0
-  while IFS= read -r part_b64; do
-    local part path payload rel target_dir
-    # jq on Windows emits CRLF line endings; strip the trailing \r that
-    # `read` leaves behind, otherwise base64 -d rejects the input.
-    part_b64="${part_b64%$'\r'}"
-    part="$(base64 -d <<<"$part_b64")"
-    path="$(jq -r '.path' <<<"$part")"
+  # Extract every part's path and base64 payload in a single jq pass. The
+  # payload is base64 so it never contains a tab. Everything below is kept to
+  # bash builtins where possible: process spawns are slow on Git Bash, and a
+  # workspace can export thousands of parts.
+  local -a rels=() payloads=()
+  local path payload
+  while IFS=$'\t' read -r path payload; do
+    # Strip any stray \r (Windows jq) and the API path's leading slash.
     path="${path%$'\r'}"
-    payload="$(jq -r '.payload' <<<"$part")"
-    payload="${payload%$'\r'}"
-    # Normalize the leading slash from the API path into a relative path.
-    rel="${path#/}"
-    echo "$rel" >>"$manifest"
-    target_dir="${output_dir}/$(dirname "$rel")"
-    mkdir -p "$target_dir"
-    base64 -d <<<"$payload" >"${output_dir}/${rel}"
-    log_info "Wrote definition part to ${output_dir}/${rel} (size: $(stat -c%s "${output_dir}/${rel}" 2>/dev/null || stat -f%z "${output_dir}/${rel}"))"
-    log_debug "Wrote ${rel}"
-    count=$((count + 1))
-  done < <(jq -r '.definitionParts[] | @base64' <<<"$result")
+    rels+=("${path#/}")
+    payloads+=("${payload%$'\r'}")
+  done < <(jq -r '.definitionParts[] | [.path, .payload] | @tsv' <<<"$result")
 
-  log_info "Wrote ${count} files to ${output_dir}"
+  # Track exported relative paths (for --prune) and create all target
+  # directories with a single mkdir.
+  local -A exported=() dirs=()
+  local rel
+  for rel in "${rels[@]}"; do
+    exported["$rel"]=1
+    [[ "$rel" == */* ]] && dirs["${output_dir}/${rel%/*}"]=1
+  done
+  (( ${#dirs[@]} > 0 )) && mkdir -p -- "${!dirs[@]}"
+
+  # Decode each payload straight to its file: one process per part.
+  local i
+  for i in "${!rels[@]}"; do
+    base64 -d <<<"${payloads[$i]}" >"${output_dir}/${rels[$i]}"
+    log_debug "Wrote ${rels[$i]}"
+  done
+
+  log_info "Wrote ${#rels[@]} files to ${output_dir}"
 
   if [[ "$prune" == "true" ]]; then
     log_info "Pruning files not present in the export"
     local existing
-    while IFS= read -r existing; do
-      local rel="${existing#"${output_dir}/"}"
-      if ! grep -Fxq "$rel" "$manifest"; then
+    while IFS= read -r -d '' existing; do
+      rel="${existing#"${output_dir}/"}"
+      if [[ -z "${exported[$rel]:-}" ]]; then
         log_warn "Removing stale file: ${rel}"
         rm -f "$existing"
       fi
-    done < <(find "$output_dir" -type f)
+    done < <(find "$output_dir" -type f -print0)
     # Remove now-empty directories.
     find "$output_dir" -type d -empty -delete 2>/dev/null || true
   fi

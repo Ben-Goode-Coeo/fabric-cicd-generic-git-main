@@ -10,24 +10,6 @@ permissions:
   contents: read
 
 jobs:
-  #validate:
-  #  name: Validate scripts and item definitions
-  #  runs-on: ubuntu-24.04
-  #  steps:
-  #    - name: Check out repository
-  #      uses: actions/checkout@v4
-#
-  #    - name: Install validation tools
-  #      run: |
-  #        sudo apt-get update -qq
-  #        sudo apt-get install -y -qq jq shellcheck
-#
-  #    - name: Run ShellCheck
-  #      run: shellcheck scripts/*.sh scripts/lib/*.sh
-#
-  #    - name: Validate import payload
-  #      run: bash scripts/import_workspace.sh --env dev --source fabric
-
   deploy-dev:
     name: Deploy to development
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -43,8 +25,6 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ca-certificates curl jq
-          sudo apt-get install -y -qq curl
-          sudo apt-get install -y -qq jq
 
       - name: Apply Theme Colours formatting to reports
         run: bash scripts/apply_theme_colours.sh --source fabric

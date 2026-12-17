@@ -64,3 +64,17 @@ df.write.format("delta").mode("overwrite").saveAsTable("dbo.CallsFromNotebook")
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
+
+# CELL ********************
+
+# MAGIC %%sql
+# MAGIC create or replace materialized lake view dbo.CallsView
+# MAGIC as 
+# MAGIC     SELECT * FROM Lakehouse_Sketch.dbo.calls
+
+# METADATA ********************
+
+# META {
+# META   "language": "sparksql",
+# META   "language_group": "synapse_pyspark"
+# META }

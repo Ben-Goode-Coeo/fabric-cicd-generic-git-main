@@ -2,6 +2,28 @@
 
 Visual types that `scripts/apply_theme_colours.sh` found in a report but not in the template, and what is left to do for each. Newest first.
 
+## 2026-12-17: `multiRowCard` added to the template
+
+Found in `rpt-Calls-withSemanticView` (2 visual(s)). Copied from `rpt-Calls-withSemanticView`, page `Page 1`, to the `BT Theme` page `New Visual Types` as visual `676c56980f4a53203a29`, without its fields, filters or any formatting that read the report model.
+
+No new colour measures: the existing rules bind every colour this visual sets, or it sets none.
+
+To do in the template:
+
+- [ ] Bind the visual on `New Visual Types` to fields in the `BT Theme` model so it shows data.
+- [ ] Check the visual in both modes. Colours it leaves at their defaults do not follow the mode: set them in the template, or add a rule for `multiRowCard` in `scripts/lib/theme_colours.jq`.
+- [ ] Move the visual to a suitable template page and lay it out (the script only needs the type to be somewhere in the template).
+## 2026-12-17: `clusteredBarChart` added to the template
+
+Found in `rpt-Calls-withSemanticView` (4 visual(s)). Copied from `rpt-Calls-withSemanticView`, page `Page 1`, to the `BT Theme` page `New Visual Types` as visual `6fd23d77afeab8306747`, without its fields, filters or any formatting that read the report model.
+
+No new colour measures: the existing rules bind every colour this visual sets, or it sets none.
+
+To do in the template:
+
+- [ ] Bind the visual on `New Visual Types` to fields in the `BT Theme` model so it shows data.
+- [ ] Check the visual in both modes. Colours it leaves at their defaults do not follow the mode: set them in the template, or add a rule for `clusteredBarChart` in `scripts/lib/theme_colours.jq`.
+- [ ] Move the visual to a suitable template page and lay it out (the script only needs the type to be somewhere in the template).
 ## 2026-12-15: `tableEx` added to the template
 
 Found in `My Performance 02` (3 visual(s)). Copied from `My Performance 02`, page `Page 2`, to the `BT Theme` page `New Visual Types` as visual `5e1eb19673adc537df3f`, without its fields, filters or any formatting that read the report model.

@@ -1,0 +1,83 @@
+table calls
+	lineageTag: 73b13534-76ff-496d-99cc-e222bf032706
+	sourceLineageTag: f628c861-d124-4a52-ae7a-05f1d9bfea72
+
+	column CallType
+		dataType: string
+		lineageTag: c32833d7-a321-4257-872c-68b35433296c
+		sourceLineageTag: e321c851-51bf-4231-9f1e-45b8e9b0b59c
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: CallType
+
+		annotation SummarizationSetBy = User
+
+	column ServiceLine
+		dataType: string
+		lineageTag: 7c5fde7b-7eca-4a20-bd36-5683b837850b
+		sourceLineageTag: bb852224-eeb2-4239-bf6c-320ab35cddd0
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: ServiceLine
+
+		annotation SummarizationSetBy = User
+
+	column Handler
+		dataType: string
+		lineageTag: 72447076-98fc-48e1-8cda-6fd82a0f0efd
+		sourceLineageTag: ed5c24dd-0ad1-4f69-b28e-f958e9ada6c3
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: Handler
+
+		annotation SummarizationSetBy = User
+
+	column TimeOnCall_minutes
+		dataType: double
+		lineageTag: 95313612-396b-4586-92a5-72cbb118dee7
+		sourceLineageTag: 240855b8-7e43-44c7-b048-063f724b8222
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: TimeOnCall_minutes
+
+		annotation SummarizationSetBy = User
+
+	column Satisfaction
+		dataType: int64
+		formatString: 0
+		lineageTag: 873483f5-f534-482e-86d1-980ec0417341
+		sourceLineageTag: 23858aa5-1a65-4ad7-8d9a-4c73ce0d308f
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: Satisfaction
+
+		annotation SummarizationSetBy = User
+
+	column CallerID
+		dataType: string
+		lineageTag: a9855e2a-5fa6-4013-9236-1dac1698dcb4
+		sourceLineageTag: 967a17c0-59a7-47fd-8605-6601f4724752
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: CallerID
+
+		annotation SummarizationSetBy = User
+
+	column CallStarted
+		dataType: string
+		lineageTag: 29e42804-9887-4bb5-9fc7-77f6bdf6d25c
+		sourceLineageTag: e23cc549-342c-49eb-b1d3-cfb49f9ba6aa
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: CallStarted
+
+		annotation SummarizationSetBy = User
+
+	partition calls = entity
+		mode: directQuery
+		source
+			entityName: calls
+			expressionSource: 'DirectQuery to AS - sm-calls-withsharedmeasures'
+
+	annotation PBI_ResultType = Exception
+

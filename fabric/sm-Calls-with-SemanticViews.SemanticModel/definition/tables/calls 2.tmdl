@@ -1,0 +1,85 @@
+table 'calls 2'
+	lineageTag: 640c7626-4395-428c-815c-34ebab314e31
+	sourceLineageTag: 6921a05d-991e-498c-a9fe-8b6191a19a1f
+
+	column CallType
+		dataType: string
+		lineageTag: 9bebfecb-65c1-4d1e-a116-7ec033f5ca26
+		sourceLineageTag: 7e463181-02b3-4718-8739-27a2ac914194
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: CallType
+
+		annotation SummarizationSetBy = User
+
+	column ServiceLine
+		dataType: string
+		lineageTag: a0fefd7e-f546-4096-8f0d-3dfe416e2f39
+		sourceLineageTag: 55dcf6b2-a47e-43fd-a858-5dfde2e7e20e
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: ServiceLine
+
+		annotation SummarizationSetBy = User
+
+	column Handler
+		dataType: string
+		lineageTag: 7cbf6738-579a-405d-852c-ed8d607a7315
+		sourceLineageTag: a0345d5e-d3d1-49da-9786-81cc4639d084
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: Handler
+
+		annotation SummarizationSetBy = User
+
+	column TimeOnCall_minutes
+		dataType: double
+		lineageTag: 2fa3c007-960f-4ae5-9210-bbab49e7e19a
+		sourceLineageTag: 8a8d5025-4d82-428a-ac07-67fd0a2998a4
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: TimeOnCall_minutes
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Satisfaction
+		dataType: int64
+		formatString: 0
+		lineageTag: 25bc20a8-e754-4441-996d-898d88d188a0
+		sourceLineageTag: ff3003ae-05a8-45ef-84bd-308671dc517f
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: Satisfaction
+
+		annotation SummarizationSetBy = User
+
+	column CallerID
+		dataType: string
+		lineageTag: e6c64ccc-2b9c-4abd-a0bc-a93c0ee515de
+		sourceLineageTag: 9046647a-6645-4d4d-8343-c10490c5bbfb
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: CallerID
+
+		annotation SummarizationSetBy = User
+
+	column CallStarted
+		dataType: string
+		lineageTag: b42286ae-6b2a-4edd-9ee6-f1e0dfdcf4ae
+		sourceLineageTag: 7ef84dbc-c9b7-465f-aabe-e3576f3598d0
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: CallStarted
+
+		annotation SummarizationSetBy = User
+
+	partition 'calls 2' = entity
+		mode: directQuery
+		source
+			entityName: calls
+			expressionSource: 'DirectQuery to AS - shared-measures'
+
+	annotation PBI_ResultType = Exception
+
