@@ -24,6 +24,8 @@ Options:
   --source <dir>            Folder holding item definitions (default: fabric).
   --allow-pairing-by-name   Pair items by display name and type when no logical
                             ID exists in the source (default: off).
+  --no-theme-refresh        Skip refreshing the 'Display Mode' and 'Theme Colours'
+                            tables after the import (see refresh_theme_tables.sh).
   --dry-run                 Build and validate the payload without calling Fabric.
   --azcli                   Force Azure CLI auth (az login) even if SPN credentials are set.
   -h, --help                Show this help.
@@ -79,7 +81,7 @@ check_null_visual_keys() {
 }
 
 main() {
-  local env_name="" source_dir="" allow_pairing="false" dry_run="false"
+  local env_name="" source_dir="" allow_pairing="false" dry_run="false" theme_refresh="true"
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -87,6 +89,7 @@ main() {
       --azcli) fabric::use_azcli; shift ;;
       --source) source_dir="${2:-}"; shift 2 ;;
       --allow-pairing-by-name) allow_pairing="true"; shift ;;
+      --no-theme-refresh) theme_refresh="false"; shift ;;
       --dry-run) dry_run="true"; shift ;;
       -h|--help) usage; exit 0 ;;
       *) die "Unknown argument: $1" ;;
@@ -157,6 +160,15 @@ main() {
   fi
 
   log_info "Import complete; all items succeeded"
+
+  # Import deploys models without data; fill the Display Mode table so the
+  # Light/Dark mode filter has a Dark row to match.
+  if [[ "$theme_refresh" == "true" ]]; then
+    FABRIC_WORKSPACE_ID="$ws_id" \
+      bash "${SCRIPT_DIR}/refresh_theme_tables.sh" --env "$env_name" --source "$source_dir"
+  else
+    log_info "Skipping theme table refresh (--no-theme-refresh)"
+  fi
 }
 
 main "$@"

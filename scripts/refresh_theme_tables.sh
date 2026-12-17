@@ -25,7 +25,8 @@ Refresh the Theme Colours tables in deployed semantic models.
 Finds every semantic model in the source folder that has a 'Display Mode'
 table, then runs an enhanced refresh of only the 'Display Mode' and
 'Theme Colours' tables in the matching deployed model. Other tables are not
-touched. Run it after import_workspace.sh.
+touched. import_workspace.sh runs it after every import; run it by hand
+to refresh without re-importing.
 
 Usage:
   refresh_theme_tables.sh --env <name> [options]
@@ -134,7 +135,11 @@ main() {
   PBI_TOKEN="$(fabric::get_token "$POWERBI_RESOURCE")"
 
   local ws_id
-  ws_id="$(fabric::resolve_workspace_id "$FABRIC_WORKSPACE_NAME")"
+  if [[ -n "${FABRIC_WORKSPACE_ID:-}" ]]; then
+    ws_id="$FABRIC_WORKSPACE_ID"
+  else
+    ws_id="$(fabric::resolve_workspace_id "$FABRIC_WORKSPACE_NAME")"
+  fi
   __fabric_call GET "${FABRIC_API_BASE_URL}/workspaces/${ws_id}/semanticModels"
   [[ "$__API_LAST_STATUS" -ge 400 ]] && die "Failed to list semantic models (HTTP ${__API_LAST_STATUS})"
   local deployed="$__API_LAST_BODY"

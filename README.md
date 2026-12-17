@@ -212,7 +212,7 @@ Exports all (or selected) item definitions from a Fabric workspace into a local 
 ### import_workspace.sh
 
 ```text
-scripts/import_workspace.sh --env <name> [--source <dir>] [--allow-pairing-by-name] [--dry-run]
+scripts/import_workspace.sh --env <name> [--source <dir>] [--allow-pairing-by-name] [--no-theme-refresh] [--dry-run]
 ```
 
 Imports item definitions from a local folder into a Fabric workspace. The script performs these steps:
@@ -224,12 +224,14 @@ Imports item definitions from a local folder into a Fabric workspace. The script
 5. Calls the Bulk Import API (`POST /v1/workspaces/{id}/items/bulkImportDefinitions`).
 6. Polls the long-running operation until completion.
 7. Reads `importItemDefinitionsDetails[]` from the result and prints a per-item summary showing the display name, item type, operation (Create or Update), and status (Succeeded or Failed). Exits non-zero if any item failed.
+8. Runs [refresh_theme_tables.sh](#refresh_theme_tablessh) so the Light/Dark toggle works in the deployed reports. Exits non-zero if a refresh fails.
 
 | Option | Description |
 |--------|-------------|
 | `--env <name>` | Environment config to load (required) |
 | `--source <dir>` | Source folder containing item definitions (default: `fabric/`) |
 | `--allow-pairing-by-name` | Match items by display name and type when logical IDs differ |
+| `--no-theme-refresh` | Skip step 8, the theme table refresh |
 | `--dry-run` | Build and validate the JSON payload without calling the API |
 
 In `--dry-run` mode, the script prints the total number of definition parts and their paths, then exits. No authentication or network call is performed.
@@ -304,7 +306,7 @@ The script doesn't change colours that already have another source: a measure, r
 scripts/refresh_theme_tables.sh --env <name> [--source <dir>] [--dry-run]
 ```
 
-Bulk import deploys a semantic model's definition but not its data. Until the `Display Mode` table is refreshed it has no rows, so the mode filter matches nothing and reports stay in light mode whichever button is pressed. CI runs this script after each import to fix that.
+Bulk import deploys a semantic model's definition but not its data. Until the `Display Mode` table is refreshed it has no rows, so the mode filter matches nothing and reports stay in light mode whichever button is pressed. `import_workspace.sh` runs this script after every import to fix that, unless you pass `--no-theme-refresh`. Run it by hand to refresh without re-importing.
 
 The script finds every local semantic model with a `Display Mode` table and matches it to the deployed model by display name. It then starts an enhanced refresh of only the `Display Mode` and `Theme Colours` tables, so the model's other data isn't reloaded, and waits for each refresh to finish. It uses the Power BI REST API with the same identity as the other scripts. That identity needs Contributor (or higher) on the workspace, and the tenant must allow service principals to use Power BI APIs. `--dry-run` lists the models it would refresh, without signing in.
 
